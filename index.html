@@ -144,7 +144,26 @@ mark.hit.cur { background: #fb923c; box-shadow: 0 0 0 2px #fb923c; }
   nav.toc .toc-h3 { display: none; }
   .search { width: 100%; margin: 6px 0 0; }
   .search input { flex: 1; width: auto; }
-  .tab { padding: 7px 10px; font-size: 13px; }
+
+  /* スマホではタブを1行に収めて横スクロールさせる（2026-08-25 追加） */
+  .tabrow { flex-wrap: nowrap; }
+  .tabs {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; -ms-overflow-style: none;
+    padding-bottom: 0; margin-bottom: -1px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 7px 10px; font-size: 13px; white-space: nowrap; flex: 0 0 auto; }
+
+  /* タイトルとメタは1行に圧縮する */
+  .bar { padding: 6px 16px 0; }
+  .title { font-size: 13px; margin: 0; }
+  .meta { display: none; }
+  .notice { font-size: 12px; padding: 6px 10px; margin: 6px 0 8px; }
+
+  /* 下へスクロールしている間はヘッダを隠す */
+  header { transition: transform .18s ease; }
+  header.hide { transform: translateY(-100%); }
   article h1 { font-size: 22px; }
   article h2 { font-size: 18px; }
 }
@@ -5919,6 +5938,23 @@ MP消費技は５秒以内
 <button class="toTop" id="toTop" aria-label="先頭へ戻る">&#8593;</button>
 <script>
 (function () {
+  // スマホで下スクロール中はヘッダを隠す（2026-08-25 追加）
+  (function () {
+    var hd = document.querySelector('header');
+    if (!hd) { return; }
+    var last = 0, ticking = false;
+    function onScroll() {
+      if (window.innerWidth > 900) { hd.classList.remove('hide'); return; }
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      if (y > last && y > 90) { hd.classList.add('hide'); }
+      else { hd.classList.remove('hide'); }
+      last = y < 0 ? 0 : y;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { window.requestAnimationFrame(function () { onScroll(); ticking = false; }); ticking = true; }
+    }, { passive: true });
+  })();
+
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
 
