@@ -1,0 +1,6155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>index</title>
+<style>
+:root {
+  --ink: #1f2328;
+  --sub: #656d76;
+  --line: #d8dee4;
+  --bg: #ffffff;
+  --panel: #f6f8fa;
+  --accent: #2563eb;
+  --warn-bg: #fff8e6;
+  --warn-line: #e0b64a;
+  --in-bg: #eef2ff;
+  --in-ink: #3730a3;
+  --out-bg: #ecfdf5;
+  --out-ink: #065f46;
+  --none-bg: #f3f4f6;
+  --none-ink: #4b5563;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.8;
+  font-size: 16px;
+}
+.intro { max-width: 1300px; margin: 0; padding: 14px 32px 0; }
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255,255,255,.97);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.bar { max-width: 1300px; margin: 0; padding: 8px 32px 0; }
+.title { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+.meta { font-size: 12px; color: var(--sub); margin: 0 0 10px; }
+.notice {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.tabrow { display: flex; flex-wrap: wrap; align-items: flex-end; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab {
+  appearance: none; border: 1px solid var(--line); border-bottom: none;
+  background: var(--panel); color: var(--sub);
+  padding: 8px 14px; font-size: 14px; font-family: inherit;
+  border-radius: 8px 8px 0 0; cursor: pointer; line-height: 1.4;
+  display: flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] {
+  background: var(--bg); color: var(--ink); font-weight: 700;
+  border-color: var(--line); box-shadow: 0 2px 0 0 var(--bg);
+  position: relative; top: 1px;
+}
+.tab .badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 500; }
+.badge-in { background: var(--in-bg); color: var(--in-ink); }
+.badge-out { background: var(--out-bg); color: var(--out-ink); }
+.badge-none { background: var(--none-bg); color: var(--none-ink); }
+.search { margin-left: auto; display: flex; align-items: center; gap: 6px; padding-bottom: 6px; }
+.search input {
+  font: inherit; font-size: 13px; padding: 5px 10px;
+  border: 1px solid var(--line); border-radius: 6px; width: 190px;
+}
+.search .count { font-size: 12px; color: var(--sub); min-width: 5.5em; }
+main { max-width: none; margin: 0; padding: 0 32px 80px; }
+/* 目次は画面の左端に寄せる。中央寄せにすると広い画面で左に大きな空白が出て、
+   目次より左が使われないまま残る（2026-08-03 オーナー指摘）。 */
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 44px; align-items: start; }
+.toc-wrap { position: sticky; top: 74px; }
+.toc-wrap > summary { display: none; }
+nav.toc {
+  max-height: calc(100vh - 110px); overflow-y: auto; overflow-x: hidden;
+  border-left: 2px solid var(--line); padding-left: 14px; font-size: 13px;
+}
+nav.toc a { display: block; color: var(--sub); text-decoration: none; padding: 3px 0; line-height: 1.5; }
+nav.toc a:hover { color: var(--accent); }
+nav.toc a.active { color: var(--accent); font-weight: 700; }
+nav.toc .toc-h3 { padding-left: 14px; font-size: 12px; }
+/* 本文の行長は 940px（16px で約58文字）で止める。広い画面で1行が長くなると読みにくい。 */
+article { min-width: 0; max-width: 940px; padding-top: 8px; }
+article h1 { font-size: 26px; border-bottom: 3px solid var(--accent); padding-bottom: 8px; margin: 8px 0 20px; }
+article h2 { font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin: 40px 0 14px; scroll-margin-top: 76px; }
+article h3 { font-size: 17px; color: #1d4ed8; margin: 28px 0 10px; scroll-margin-top: 76px; }
+article h4 { font-size: 15px; margin: 20px 0 8px; }
+article p { margin: 12px 0; }
+article ul, article ol { padding-left: 1.4em; }
+article li { margin: 5px 0; }
+.tablewrap { overflow-x: auto; margin: 16px 0; }
+article table { border-collapse: collapse; width: 100%; margin: 0; font-size: 14px; }
+article th, article td { border: 1px solid var(--line); padding: 7px 11px; text-align: left; vertical-align: top; }
+article th { background: var(--panel); white-space: nowrap; }
+article code { background: var(--panel); padding: 2px 5px; border-radius: 4px; font-family: Consolas, "Courier New", monospace; font-size: 13px; }
+article pre { background: var(--panel); padding: 14px; border-radius: 6px; overflow-x: auto; }
+article pre code { background: none; padding: 0; }
+article blockquote { border-left: 4px solid #93c5fd; margin: 16px 0; padding: 6px 16px; background: #f8fafc; color: #3d444d; }
+article blockquote p { margin: 6px 0; }
+article a { color: var(--accent); word-break: break-all; }
+article hr { border: none; border-top: 1px solid var(--line); margin: 32px 0; }
+article strong { font-weight: 700; }
+.panel { display: none; }
+.panel.on { display: block; }
+.print-tag { display: none; }
+.doc-note {
+  background: var(--warn-bg); border: 1px solid var(--warn-line);
+  border-radius: 6px; padding: 10px 14px; font-size: 14px; margin: 0 0 18px;
+}
+mark.hit { background: #fde68a; padding: 0 1px; }
+mark.hit.cur { background: #fb923c; box-shadow: 0 0 0 2px #fb923c; }
+.toTop {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30;
+  border: 1px solid var(--line); background: #fff; color: var(--sub);
+  width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+  font-size: 17px; line-height: 1; display: none;
+}
+.toTop.on { display: block; }
+@media (max-width: 900px) {
+  body { font-size: 15px; }
+  .intro { padding: 12px 16px 0; }
+  .bar { padding: 8px 16px 0; }
+  main { padding: 0 16px 80px; }
+  .layout { grid-template-columns: 1fr; gap: 0; }
+  .toc-wrap { position: static; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 6px; }
+  .toc-wrap > summary {
+    display: block; cursor: pointer; padding: 9px 14px;
+    font-size: 14px; font-weight: 700; list-style: none;
+  }
+  .toc-wrap > summary::-webkit-details-marker { display: none; }
+  .toc-wrap > summary::before { content: "\25B8  "; color: var(--sub); }
+  .toc-wrap[open] > summary::before { content: "\25BE  "; }
+  nav.toc { max-height: 46vh; border-left: none; padding: 0 14px 12px; }
+  nav.toc .toc-h3 { display: none; }
+  .search { width: 100%; margin: 6px 0 0; }
+  .search input { flex: 1; width: auto; }
+  .tab { padding: 7px 10px; font-size: 13px; }
+  article h1 { font-size: 22px; }
+  article h2 { font-size: 18px; }
+}
+@page { size: A4; margin: 15mm 13mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header, .search, .toTop, .toc-wrap { display: none; }
+  .notice { display: block; }
+  .panel { display: block !important; break-before: page; }
+  .panel:first-of-type { break-before: auto; }
+  .layout { display: block; }
+  .intro, .bar, main { padding-left: 0; padding-right: 0; max-width: none; }
+  body { font-size: 10.5pt; }
+  .tablewrap { overflow: visible; }
+  /* 表そのものは分割を許す。行の途中で切らせないことと、
+     thead がページごとに繰り返されることで読めるようにする。
+     長い表に break-inside:avoid を当てると空白ばかり増えて結局分割される */
+  article tr, article img { break-inside: avoid; }
+  article thead { display: table-header-group; }
+  article h2, article h3 { break-after: avoid; }
+  .print-tag {
+    display: block; border: 1.2pt solid var(--sub); border-radius: 3pt;
+    padding: 4pt 8pt; margin: 0 0 10pt; font-size: 9.5pt; color: var(--sub);
+  }
+  .print-tag.is-in { border-color: #b91c1c; color: #b91c1c; font-weight: 700; }
+  a { color: var(--ink); text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="intro">
+  <p class="title">index</p>
+  <p class="meta"></p>
+  
+</div>
+<header>
+  <div class="bar">
+    <div class="tabrow">
+      <div class="tabs" role="tablist" aria-label="資料の切り替え">
+      <button class="tab" role="tab" id="tab1-btn" aria-controls="tab1" data-target="tab1" data-short="SRPG-現在地と進め方" aria-selected="false" tabindex="-1">SRPG-現在地と進め方<span class="badge badge-none">区分なし</span></button>
+      <button class="tab" role="tab" id="tab2-btn" aria-controls="tab2" data-target="tab2" data-short="SRPG-設計まとめ" aria-selected="false" tabindex="-1">SRPG-設計まとめ<span class="badge badge-none">区分なし</span></button>
+      <button class="tab" role="tab" id="tab3-btn" aria-controls="tab3" data-target="tab3" data-short="SRPG-味方ユニット編成表" aria-selected="false" tabindex="-1">SRPG-味方ユニット編成表<span class="badge badge-none">区分なし</span></button>
+      <button class="tab" role="tab" id="tab4-btn" aria-controls="tab4" data-target="tab4" data-short="SRPG-スキル一覧" aria-selected="false" tabindex="-1">SRPG-スキル一覧<span class="badge badge-none">区分なし</span></button>
+      <button class="tab" role="tab" id="tab5-btn" aria-controls="tab5" data-target="tab5" data-short="SRPG-クラス構成案" aria-selected="false" tabindex="-1">SRPG-クラス構成案<span class="badge badge-none">区分なし</span></button>
+      <button class="tab" role="tab" id="tab6-btn" aria-controls="tab6" data-target="tab6" data-short="SRPG-桜井政博氏の設計原則" aria-selected="false" tabindex="-1">SRPG-桜井政博氏の設計原則<span class="badge badge-none">区分なし</span></button>
+      <button class="tab" role="tab" id="tab7-btn" aria-controls="tab7" data-target="tab7" data-short="SRPG-TS氏の設計原則" aria-selected="false" tabindex="-1">SRPG-TS氏の設計原則<span class="badge badge-none">区分なし</span></button>
+      </div>
+      <div class="search">
+        <input type="search" id="q" placeholder="全タブを検索" aria-label="全タブを検索">
+        <span class="count" id="qc" role="status"></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="panel" id="tab1" role="tabpanel" aria-labelledby="tab1-btn">
+  <p class="print-tag">区分なし｜SRPG-現在地と進め方（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d1-1-決まっていること">1. 決まっていること</a>
+<a class="toc-h3" href="#d1-制作の方針">制作の方針</a>
+<a class="toc-h3" href="#d1-規模heartium-との対比">規模（Heartium との対比）</a>
+<a class="toc-h3" href="#d1-世界と物語">世界と物語</a>
+<a class="toc-h3" href="#d1-幕の構成">幕の構成</a>
+<a class="toc-h3" href="#d1-ゲームシステム">ゲームシステム</a>
+<a class="toc-h3" href="#d1-錬成とmp">錬成とMP</a>
+<a class="toc-h3" href="#d1-固有ギミック採用したもの">固有ギミック（採用したもの）</a>
+<a class="toc-h3" href="#d1-戦場の演出採用したもの">戦場の演出（採用したもの）</a>
+<a class="toc-h3" href="#d1-制作の運用">制作の運用</a>
+<a class="toc-h2" href="#d1-2-決まっていないこと">2. 決まっていないこと</a>
+<a class="toc-h3" href="#d1-すぐ効くもの">すぐ効くもの</a>
+<a class="toc-h3" href="#d1-物語の未決">物語の未決</a>
+<a class="toc-h3" href="#d1-保留">保留</a>
+<a class="toc-h2" href="#d1-3-資料の地図">3. 資料の地図</a>
+<a class="toc-h3" href="#d1-設計正本から派生したいま使うもの">設計（正本から派生した、いま使うもの）</a>
+<a class="toc-h3" href="#d1-参考作の分析判断の根拠に使う">参考作の分析（判断の根拠に使う）</a>
+<a class="toc-h3" href="#d1-制作の手順手を動かすときに開く">制作の手順（手を動かすときに開く）</a>
+<a class="toc-h3" href="#d1-記録読み返すが更新しない">記録（読み返すが更新しない）</a>
+<a class="toc-h3" href="#d1-実装engineering">実装（engineering）</a>
+<a class="toc-h3" href="#d1-デスクトップ">デスクトップ</a>
+<a class="toc-h2" href="#d1-4-今後の進め方">4. 今後の進め方</a>
+<a class="toc-h3" href="#d1-段階1-設計の穴を埋めるcompany">段階1 設計の穴を埋める（company）</a>
+<a class="toc-h3" href="#d1-段階2-プラグインを調べるcompany">段階2 プラグインを調べる（company）</a>
+<a class="toc-h3" href="#d1-段階3-データを設定するオーナーcompany">段階3 データを設定する（オーナー＋company）</a>
+<a class="toc-h3" href="#d1-段階4-1章の3マップを作るオーナーcompany">段階4 1章の3マップを作る（オーナー＋company）</a>
+<a class="toc-h3" href="#d1-段階5-1章を通しで遊んで調整するオーナー">段階5 1章を通しで遊んで調整する（オーナー）</a>
+<a class="toc-h3" href="#d1-段階6-手順書に落として2章以降へ">段階6 手順書に落として2章以降へ</a>
+<a class="toc-h3" href="#d1-並行して進むもの">並行して進むもの</a>
+<a class="toc-h2" href="#d1-5-分担">5. 分担</a>
+<a class="toc-h2" href="#d1-6-今回の整理でやったこと">6. 今回の整理でやったこと</a>
+<a class="toc-h3" href="#d1-デスクトップの不要ファイルも1箇所へ集めました">デスクトップの不要ファイルも1箇所へ集めました</a>
+<a class="toc-h2" href="#d1-7-関連ファイル">7. 関連ファイル</a></nav></details>
+    <article><h1 id="d1-srpg-現在地と進め方">SRPG 現在地と進め方</h1>
+<p><strong>セッションの最初にここを読めば、いま何が決まっていて次に何をするかが分かる状態にした文書です。</strong> オーナー指示（2026-08-24）「設定とかもろもろだいぶごちゃごちゃしてきたからいったん大整理しようか」を受けて作りました。</p>
+<p>決定の正本は <code>README.md</code> のままです。<strong>この文書は要約と地図で、詳細はすべて正本と各資料にあります。</strong></p>
+<p><strong>手を動かす前に、次の2つを毎回読みます</strong>（2026-08-24 オーナー指示）。</p>
+<ul>
+<li><code>桜井政博氏の設計原則.md</code> … 面白さとは何かの一般論（原則29件・S-A1 などのID付き）</li>
+<li><code>TS氏の設計原則.md</code> … SRPGでの実装（原則32件・T-01 などのID付き）</li>
+</ul>
+<h2 id="d1-1-決まっていること">1. 決まっていること</h2>
+<h3 id="d1-制作の方針">制作の方針</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置づけ</td>
+<td><strong>空き時間の趣味。</strong> 締切を置かず、制作にかかる時間も見積もらない</td>
+</tr>
+<tr>
+<td>公開</td>
+<td><strong>全部作り切ってから公開する。</strong> 章ごとの段階公開はしない</td>
+</tr>
+<tr>
+<td>販売</td>
+<td>最終的に <strong>Steam</strong> で</td>
+</tr>
+<tr>
+<td>ボリューム</td>
+<td><strong>Heartium 同等以上</strong>（2026-08-23）</td>
+</tr>
+<tr>
+<td>効率化</td>
+<td><strong>同じ手順を繰り返せる形にしてから量を積む</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-規模heartium-との対比">規模（Heartium との対比）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th style="text-align: right;">Heartium</th>
+<th style="text-align: right;">本作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>章（話）</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;"><strong>32</strong></td>
+</tr>
+<tr>
+<td>マップ</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>90</strong></td>
+</tr>
+<tr>
+<td>台詞</td>
+<td style="text-align: right;">17,012</td>
+<td style="text-align: right;"><strong>17,100</strong></td>
+</tr>
+<tr>
+<td>シナリオ文字数</td>
+<td style="text-align: right;">447,709</td>
+<td style="text-align: right;"><strong>約450,000</strong></td>
+</tr>
+<tr>
+<td>配置された敵</td>
+<td style="text-align: right;">2,774</td>
+<td style="text-align: right;"><strong>3,266</strong></td>
+</tr>
+<tr>
+<td>自軍キャラクター</td>
+<td style="text-align: right;">30人</td>
+<td style="text-align: right;"><strong>30人</strong></td>
+</tr>
+<tr>
+<td>出撃枠</td>
+<td style="text-align: right;">平均5.0・最大18</td>
+<td style="text-align: right;"><strong>18〜20</strong></td>
+</tr>
+<tr>
+<td>敵の名前つき</td>
+<td style="text-align: right;">約29人</td>
+<td style="text-align: right;"><strong>40人前後</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>追わない指標が3つあります。</strong> カスタムスクリプト229個・画像1,302個・音声124個は、Heartium 側が配布物で積んだ数値です。</p>
+<h3 id="d1-世界と物語">世界と物語</h3>
+<ul>
+<li><strong>主人公はアレン</strong>（帝国の小隊長）、<strong>ヒロインはリンデ</strong>（皇帝の娘・錬成者）</li>
+<li><strong>ヒロインが痛みに耐えかねて帝国から逃げ、主人公は祖国か彼女かで彼女を選んだ</strong></li>
+<li>全体の筋は<strong>28のブロック</strong>に割ってあり、それを<strong>32章90マップ・6幕</strong>へ配分した</li>
+<li>露見の順序が章立ての骨になる。<strong>中盤で魔力なしが魔力武器を砕けると露見し、終盤でルシェインが王族を偽物として世界に暴く</strong></li>
+<li>最終戦は<strong>リンデをゲートまで届ける護衛戦</strong>で、閉じた後に軍勢の王を討つ</li>
+</ul>
+<h3 id="d1-幕の構成">幕の構成</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>幕</th>
+<th>章</th>
+<th style="text-align: right;">マップ</th>
+<th>部隊</th>
+<th>相手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一幕 逃亡</td>
+<td>1〜6</td>
+<td style="text-align: right;">18</td>
+<td>1人から10人まで</td>
+<td>帝国、東の魔法騎兵、北の飛行部隊</td>
+</tr>
+<tr>
+<td>二幕 保護と喪失</td>
+<td>7〜12</td>
+<td style="text-align: right;">17</td>
+<td>15人</td>
+<td>帝国、南の連合</td>
+</tr>
+<tr>
+<td>三幕 捕囚</td>
+<td>13〜15</td>
+<td style="text-align: right;">8</td>
+<td>分断されて少数</td>
+<td>南の教会軍</td>
+</tr>
+<tr>
+<td>四幕 反攻</td>
+<td>16〜21</td>
+<td style="text-align: right;">18</td>
+<td>23人で最大規模</td>
+<td>帝国、ルシェイン</td>
+</tr>
+<tr>
+<td>五幕 孤立</td>
+<td>22〜27</td>
+<td style="text-align: right;">17</td>
+<td>23人だけで援軍なし</td>
+<td>軍勢</td>
+</tr>
+<tr>
+<td>六幕 救世主</td>
+<td>28〜32</td>
+<td style="text-align: right;">12</td>
+<td>再集結して30人</td>
+<td>軍勢の兵と王</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-ゲームシステム">ゲームシステム</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ユニットロスト</td>
+<td><strong>負傷離脱</strong>（次のマップで復帰）</td>
+</tr>
+<tr>
+<td>部隊</td>
+<td><strong>総勢30人、出撃枠18〜20人</strong></td>
+</tr>
+<tr>
+<td>通常マップ</td>
+<td>通常は敵30〜45体、大軍戦は40〜60体</td>
+</tr>
+<tr>
+<td>クラス</td>
+<td><strong>FE型</strong>（固定クラス＋クラスチェンジ）</td>
+</tr>
+<tr>
+<td>三すくみ</td>
+<td>あり。効きは Heartium 並みに大きく</td>
+</tr>
+<tr>
+<td>成長</td>
+<td><strong>固定成長</strong></td>
+</tr>
+<tr>
+<td>追撃</td>
+<td><strong>スキル持ちのみ</strong></td>
+</tr>
+<tr>
+<td>セーブ</td>
+<td>いつでも可</td>
+</tr>
+<tr>
+<td>武器熟練度</td>
+<td>採用しない</td>
+</tr>
+<tr>
+<td>増援</td>
+<td><strong>使う。1回8〜15体をまとめて出し、出たターンは行動させない</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-錬成とmp">錬成とMP</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>使い手</th>
+<th>能力</th>
+<th>呼び方</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錬成者（各国の王族）</td>
+<td>無銘武器の作成</td>
+<td><strong>錬成</strong></td>
+<td>誰の魔力も入っていない器を作る</td>
+</tr>
+<tr>
+<td>錬成者</td>
+<td>武器の強化</td>
+<td><strong>強化錬成</strong></td>
+<td>そのマップの間だけ。上がり幅は小さい</td>
+</tr>
+<tr>
+<td><strong>リンデ</strong></td>
+<td>武器の強化</td>
+<td><strong>強化錬成</strong></td>
+<td><strong>恒久的で、上がり幅が跳ね上がる。</strong> 章の合間に行い、回数に上限がある</td>
+</tr>
+<tr>
+<td><strong>リンデ</strong></td>
+<td>味方のMP回復</td>
+<td><strong>供魔</strong></td>
+<td>戦闘中に味方へ魔力を渡す</td>
+</tr>
+<tr>
+<td><strong>リンデ</strong></td>
+<td>別格の無銘武器の作成</td>
+<td><strong>錬成</strong></td>
+<td>通常より格上の器を作る</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>MPが尽きると魔力武器が無銘扱いになり、MPが戻れば復帰します。</strong></p>
+<h3 id="d1-固有ギミック採用したもの">固有ギミック（採用したもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>名前</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>錬成の代償</strong></td>
+<td>供魔でリンデのHP上限が削れ、章の終わりに戻る。<strong>アレンと隣接していれば削れず、デバフだけかかる</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>MP切れで無銘へ落ちる</strong></td>
+<td>武器は失わない。MPが戻れば復帰する</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>バリアと貫通の技法</strong></td>
+<td>技法持ちだけが壊せる。壊した後は全員通り、そのマップの間ずっと戻らない</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>隊長制度</strong></td>
+<td>小隊4〜8体・中隊12〜20体で、隊長を倒すと撤退かデバフがかかる。敵の錬成者は強化錬成をかける</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>顔を見せない導入</strong></td>
+<td>1-1 は戦闘訓練、1-2 は馬車の護衛、クリア直後に降りてきて対面</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-戦場の演出採用したもの">戦場の演出（採用したもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>使う場面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>戦況報告</strong></td>
+<td>盤面に影響があるときだけ（増援・勝利条件の変化・敵の減少）</td>
+</tr>
+<tr>
+<td><strong>ネームド隊の特性</strong></td>
+<td>突出・慎重・追撃・温存の4つを、敵と同盟軍の両方に使う</td>
+</tr>
+<tr>
+<td><strong>部隊の分割配置</strong></td>
+<td>効果が出るマップのみ</td>
+</tr>
+<tr>
+<td><strong>補給線</strong></td>
+<td>味方側だけ。複数の地点を同時に守る</td>
+</tr>
+<tr>
+<td><strong>攻城と籠城</strong></td>
+<td>複数のマップを用意する</td>
+</tr>
+<tr>
+<td><strong>戦場の時間経過</strong></td>
+<td>マップ次第</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-制作の運用">制作の運用</h3>
+<ul>
+<li><strong>実装は調べる順序を守る。</strong> 参考2作 → 配布サイト → 自作の順で、自作から始めない</li>
+<li><strong>素材の権利は <code>使用素材台帳.md</code> が正本</strong>で、o-to氏の素材は著作表記と使用報告が要る</li>
+<li><strong>成果物はすべてデスクトップの <code>SRPG\</code> へ置く</strong>（01-設計・資料／02-キャラ／03-素材／04-なろう版／05-参考作品／90-過去版）</li>
+<li><strong>Project1 はデスクトップ直下のまま</strong>（エディタの履歴を切らないため）</li>
+</ul>
+<h2 id="d1-2-決まっていないこと">2. 決まっていないこと</h2>
+<p><strong>先に決めるほど後の作業が楽になる順に並べました。</strong></p>
+<h3 id="d1-すぐ効くもの">すぐ効くもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>未決</th>
+<th>決まると何が動くか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>章の合間の強化錬成の回数上限</strong>（推奨1章3〜5回）</td>
+<td>ギミックの実装に入れる</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>バリアの量</strong>（本体HPの50〜100%）と<strong>技法を習得させる人数</strong>（部隊の3分の1〜半分）</td>
+<td>終盤のバランス設計が始められる</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>供魔でかかるデバフの中身</strong>（移動力を軸に、回避や守備も候補）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>リンデの強化錬成と供魔に、設定上の説明を付けるか</strong>（魔族の血が他人の魔力に干渉する案）</td>
+<td>物語の穴が1つ埋まる</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>幼少期にアレンとリンデが会っていた設定を入れ、1-1 を回想にするか</strong></td>
+<td>1章の作りが決まる</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>13章で操作するのは誰か</strong>（捕囚中のアレン側か、大陸に残った仲間か）</td>
+<td>三幕のマップが作れる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-物語の未決">物語の未決</h3>
+<ul>
+<li>追撃隊の指揮官ゲルハルトの結末と、元小隊員2人をどのマップで出すか</li>
+<li><strong>東の国の性格</strong>（魔法が盛んなことだけ決定。産業と政治が空いている）</li>
+<li>エマの加入章と動機（案は3つ）</li>
+<li>味方30人のうち<strong>21人の名前</strong>（仮名のまま）</li>
+<li>中央の峠を抜けられた理由</li>
+<li>母がゲートを抑えてきた期間の食い違い</li>
+</ul>
+<h3 id="d1-保留">保留</h3>
+<ul>
+<li><strong>リンデが砕かれた武器を作り直せるか。</strong> 設定の辻褄は合うが、7章のルチアーノの失墜が弱まる</li>
+<li>終盤だけ「上位錬成」と呼び分けるか</li>
+<li>支援会話と拠点会話のどちらに寄せるか</li>
+</ul>
+<h2 id="d1-3-資料の地図">3. 資料の地図</h2>
+<p><strong>正本は3つだけです。</strong> 他はすべて派生か記録です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>種類</th>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>正本</strong></td>
+<td><code>README.md</code></td>
+<td>設計のすべて。決定はここに書く</td>
+</tr>
+<tr>
+<td><strong>正本</strong></td>
+<td><code>使用素材台帳.md</code></td>
+<td>素材の権利と使用報告</td>
+</tr>
+<tr>
+<td><strong>正本</strong></td>
+<td><code>../secretary/notes/事業マップ.md</code></td>
+<td>案件の全体像</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-設計正本から派生したいま使うもの">設計（正本から派生した、いま使うもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2026-08-24-SRPG-現在地と進め方.md</code></td>
+<td><strong>この文書</strong>で、現在地の要約と地図</td>
+</tr>
+<tr>
+<td><code>桜井政博氏の設計原則.md</code></td>
+<td>面白さの物差し29件。設計判断とQAで当てる</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-章配置案.md</code></td>
+<td>32章90マップの割り。一幕はマップ単位まで</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-味方ユニット編成表.md</code></td>
+<td>味方30人のクラスと加入章</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-固有ギミック案.md</code></td>
+<td>採用したギミックの仕様と、落とした案の理由</td>
+</tr>
+<tr>
+<td><code>主要キャラ10人-デザイン候補.md</code></td>
+<td>外見の指定</td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-キャラの役割決定.md</code></td>
+<td>画像がある人物の役割</td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-物語版.md</code></td>
+<td>物語の本文（全五幕・約20,000字）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-参考作の分析判断の根拠に使う">参考作の分析（判断の根拠に使う）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2026-08-22-SRPG-Heartium分析.md</code></td>
+<td>規模・シナリオ設計・敵配置</td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-久遠の彼方分析.md</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-参考2作から使える素材とシステム.md</code></td>
+<td>流用できるもの</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-TS氏の発言と設計判断の突き合わせ.md</code></td>
+<td>作者の発言との照合</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-参考2作のマップ設計.md</code></td>
+<td>勝利条件の型</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-参考作のマップサイズと盤面密度.md</code></td>
+<td>寸法と敵の密度</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-勝利条件と敗北条件の引き出し.md</code></td>
+<td>条件の一覧</td>
+</tr>
+<tr>
+<td><code>全条件リスト（参考2作）.md</code></td>
+<td>実データの全条件</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-制作の手順手を動かすときに開く">制作の手順（手を動かすときに開く）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2026-08-21-SRPG-キャラ画像の洗い出しとプロンプト.md</code></td>
+<td>生成AIへの指示</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-キャラチップを手で描くときの指南.md</code></td>
+<td>何を描くか</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-GraphicsGaleの使い方.md</code></td>
+<td>どう操作するか</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-キャラチップの共通ルール分析.md</code></td>
+<td>数値の基準</td>
+</tr>
+<tr>
+<td><code>2026-08-24-SRPG-リンデのキャラチップ-作業のはじめに.md</code></td>
+<td>作業フォルダの入口</td>
+</tr>
+<tr>
+<td><code>キャラチップ配色.json</code></td>
+<td>色の指定</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-記録読み返すが更新しない">記録（読み返すが更新しない）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>場所</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>セッション記録/</code></td>
+<td>スマホ壁打ちの原文5件と、タニメモから戻した写し2件</td>
+</tr>
+<tr>
+<td><code>../qa/reviews/</code></td>
+<td>QAの記録59件</td>
+</tr>
+<tr>
+<td><code>../secretary/notes/YYYY-MM-DD-decisions.md</code></td>
+<td>決定の日次記録</td>
+</tr>
+<tr>
+<td><code>_archive/</code></td>
+<td>役目を終えたもの</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-実装engineering">実装（engineering）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2026-08-21-SRPG-MPシステム設計.md</code></td>
+<td>MPの仕様。<strong>実装手段は <code>UnitEP.js</code> へ置き換わる見込みである</strong></td>
+</tr>
+<tr>
+<td><code>2026-08-21-SRPG-HP上限とMPの実装検証.md</code></td>
+<td>エンジンの調査結果</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-デスクトップ">デスクトップ</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>場所</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SRPG\01-設計・資料</code></td>
+<td>PDFと世界地図。<strong>渡すときと読むときに使う</strong></td>
+</tr>
+<tr>
+<td><code>SRPG\02-キャラ</code></td>
+<td>キャラ画像222ファイル</td>
+</tr>
+<tr>
+<td><code>SRPG\03-素材</code></td>
+<td>配布素材984ファイル</td>
+</tr>
+<tr>
+<td><code>SRPG\04-なろう版</code></td>
+<td>小説投稿サイト向けの原稿10件</td>
+</tr>
+<tr>
+<td><code>SRPG\05-参考作品</code></td>
+<td>Heartium と久遠の彼方の抽出データ</td>
+</tr>
+<tr>
+<td><code>SRPG\90-過去版</code></td>
+<td>古い版</td>
+</tr>
+<tr>
+<td><code>Project1</code></td>
+<td><strong>SRPG Studio の本体</strong>で、デスクトップ直下のまま置く</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d1-4-今後の進め方">4. 今後の進め方</h2>
+<p><strong>6つの段階に分けました。</strong> 段階1と2は並行でき、キャラ画像の制作は全体と並んで進みます。</p>
+<h3 id="d1-段階1-設計の穴を埋めるcompany">段階1 設計の穴を埋める（company）</h3>
+<p>2節の「すぐ効くもの」6件を決めます。内訳は<strong>数値の判断が4件と設定の判断が2件</strong>で、ここが埋まらないと実装の仕様が固まりません。</p>
+<h3 id="d1-段階2-プラグインを調べるcompany">段階2 プラグインを調べる（company）</h3>
+<p><strong>順序は参考2作 → 配布サイト → 自作です。</strong> 調べるのは6件あります。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>調べるもの</th>
+<th>まず見るところ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隊長制度</td>
+<td>久遠の彼方の142本。集団戦の作り</td>
+</tr>
+<tr>
+<td>バリア</td>
+<td><code>OT_ExtraConfigSkill</code>（o-to氏・21本）</td>
+</tr>
+<tr>
+<td>MP（供魔・MP切れ）</td>
+<td><code>UnitEP.js</code> と <code>OT_AddStatus</code></td>
+</tr>
+<tr>
+<td>破壊できる地形</td>
+<td>両作の地形まわり</td>
+</tr>
+<tr>
+<td>補給線</td>
+<td>両作の占拠と拠点</td>
+</tr>
+<tr>
+<td>時間経過</td>
+<td>両作の天候と時間</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>結果を1枚にまとめ、「あった／無いので配布を探す／自作する」の3つに仕分けます。</strong></p>
+<h3 id="d1-段階3-データを設定するオーナーcompany">段階3 データを設定する（オーナー＋company）</h3>
+<p><strong>1章に出るぶんだけ</strong>エディタへ入れます。全部を先に作りません。</p>
+<ul>
+<li>クラス6〜8種（皇女の護衛／剣／槍／斧／弓／僧侶／騎馬／飛行）</li>
+<li>武器と三すくみの数値</li>
+<li>味方6人（アレン・クルト・ハンナ・ベルント・帝国の弓兵・帝国の従軍僧）</li>
+<li>敵の兵種3〜4種</li>
+</ul>
+<p><strong>company が数値表を作り、エディタの操作はオーナーが行います。</strong></p>
+<h3 id="d1-段階4-1章の3マップを作るオーナーcompany">段階4 1章の3マップを作る（オーナー＋company）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>マップ</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1-1</td>
+<td>移動と攻撃と三すくみを教える戦闘訓練。敵は8体置く</td>
+</tr>
+<tr>
+<td>1-2</td>
+<td>顔を見せない馬車の護衛。敵は12体置く</td>
+</tr>
+<tr>
+<td>1-3</td>
+<td>皇城でリンデの酷使を見せる。敵は4体置く</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>company がマップの仕様（寸法・地形・敵の配置・会話の位置・台詞）を書き、オーナーがエディタで作ります。</strong></p>
+<h3 id="d1-段階5-1章を通しで遊んで調整するオーナー">段階5 1章を通しで遊んで調整する（オーナー）</h3>
+<p><strong>ここで初めて分かることを測ります。</strong> 敵ターンの待ち時間・命中率の体感・1マップの所要時間・三すくみの効きの大きさ。<strong>測った値を段階3の数値表へ戻します。</strong></p>
+<h3 id="d1-段階6-手順書に落として2章以降へ">段階6 手順書に落として2章以降へ</h3>
+<p><strong>1章を作った手順を「章を1本作る手順」として書き残し、以降はその繰り返しで量を積みます。</strong> ここまで来ると、残り31章が同じ形で進みます。</p>
+<h3 id="d1-並行して進むもの">並行して進むもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>作業</th>
+<th>担当</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>リンデのキャラチップ</td>
+<td><strong>オーナーが手で作業中</strong>（GraphicsGale）</td>
+</tr>
+<tr>
+<td>顔グラと立ち絵</td>
+<td>オーナーが生成AIで。company がプロンプトと検査</td>
+</tr>
+<tr>
+<td>名前の決定（仮名21人）</td>
+<td>company が案を出し、オーナーが選ぶ</td>
+</tr>
+<tr>
+<td>なろう版の連載</td>
+<td>company が下書き、オーナーが直す</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d1-5-分担">5. 分担</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>種類</th>
+<th>担当</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>設計・数値表・仕様書・QA</td>
+<td><strong>company</strong></td>
+</tr>
+<tr>
+<td>SRPG Studio の画面操作</td>
+<td><strong>オーナー</strong></td>
+</tr>
+<tr>
+<td>画像の生成と加工</td>
+<td><strong>オーナー</strong>（company がプロンプトと検査）</td>
+</tr>
+<tr>
+<td>プラグインの調査と読解</td>
+<td><strong>company</strong></td>
+</tr>
+<tr>
+<td>判断（採否・数値の決定）</td>
+<td><strong>オーナー</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d1-6-今回の整理でやったこと">6. 今回の整理でやったこと</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>処理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2026-08-23-Codexへのプロンプト-キャラチップを一から.md</code></td>
+<td><strong><code>_archive/</code> へ移した。</strong> リンデのチップはオーナーが手で作る方針になり、役目が終わった</td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-物語版-第2稿.md</code></td>
+<td><strong><code>セッション記録/</code> へ移した。</strong> タニメモから戻した写しで、正本は <code>2026-08-22-SRPG-物語版.md</code></td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-QAと設定の訂正-第3回セッション.md</code></td>
+<td><strong><code>セッション記録/</code> へ移した。</strong> スマホ側の記録で、内容は正本へ取り込み済み</td>
+</tr>
+<tr>
+<td><code>なろう版/</code>（空フォルダ）</td>
+<td><strong>削除した。</strong> 実体はデスクトップの <code>SRPG\04-なろう版</code> にある</td>
+</tr>
+<tr>
+<td><code>_archive/2026-08-21-SRPG-MPシステム実装計画.md</code></td>
+<td><strong><code>_archive/</code> へ移した。</strong> 自作前提の計画で、<code>UnitEP.js</code> に置き換わる</td>
+</tr>
+<tr>
+<td>MPシステム設計・実装検証の2件</td>
+<td><strong>status を更新し、実装手段が変わったことを明記した</strong></td>
+</tr>
+<tr>
+<td>デスクトップの MPシステム実装計画.pdf / HP上限とMPの実装検証.pdf</td>
+<td><strong><code>90-過去版/</code> へ</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d1-デスクトップの不要ファイルも1箇所へ集めました">デスクトップの不要ファイルも1箇所へ集めました</h3>
+<p><strong><code>デスクトップ\_削除してよい_2026-08-24</code> に534ファイル・1,043MB を移しました。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>移したもの</th>
+<th>判断の根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SRPG\company未確認</code>（504ファイル・32MB）</td>
+<td>9項目すべてを <code>03-素材</code> とファイル名で照合し、全件が取り込み済みだと確かめた</td>
+</tr>
+<tr>
+<td><code>Heartiumv119</code>（383MB）</td>
+<td>ゲーム本体。抽出データは <code>05-参考作品\Heartium</code> にある</td>
+</tr>
+<tr>
+<td><code>久遠の彼方v121</code>（626MB）</td>
+<td>同上で、抽出先は <code>05-参考作品\久遠の彼方</code> にある</td>
+</tr>
+<tr>
+<td><code>リンデの髪を描く</code>（7ファイル）</td>
+<td>Codex に一から描かせる案のフォルダ。手描きの方針になり役目が終わった</td>
+</tr>
+<tr>
+<td><code>__pycache__</code></td>
+<td>Python のキャッシュ</td>
+</tr>
+</tbody>
+</table></div>
+<p>フォルダの中に <code>_このフォルダは削除してよい.md</code> を置き、取り込み先と理由を書いてあります。<strong>中身を確かめてから削除してください。</strong></p>
+<p><strong>参考作品の音楽は残しました</strong>（Heartium 158MB・久遠 296MB）。移すのはゲーム本体2件だけというオーナー判断です。</p>
+<p><strong><code>リンデのキャラチップ</code> は触っていません。</strong> 作業中のファイルがあるためで、オーナーにも「触らなくてよい」と確認しました。</p>
+<h2 id="d1-7-関連ファイル">7. 関連ファイル</h2>
+<ul>
+<li>設計の正本: <code>README.md</code></li>
+<li>章の割り: <code>2026-08-23-SRPG-章配置案.md</code></li>
+<li>味方の編成: <code>2026-08-23-SRPG-味方ユニット編成表.md</code></li>
+<li>ギミック: <code>2026-08-23-SRPG-固有ギミック案.md</code></li>
+<li>素材の権利: <code>使用素材台帳.md</code></li>
+</ul>
+</article>
+  </div>
+</section>
+<section class="panel" id="tab2" role="tabpanel" aria-labelledby="tab2-btn">
+  <p class="print-tag">区分なし｜SRPG-設計まとめ（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d2-作業の前に必ず読む2つ2026-08-24-オーナー指示">作業の前に必ず読む2つ（2026-08-24 オーナー指示）</a>
+<a class="toc-h2" href="#d2-保存先ルール">保存先ルール</a>
+<a class="toc-h2" href="#d2-1-位置づけと方針">1. 位置づけと方針</a>
+<a class="toc-h2" href="#d2-2-目指す体験">2. 目指す体験</a>
+<a class="toc-h2" href="#d2-3-参照作品">3. 参照作品</a>
+<a class="toc-h2" href="#d2-4-世界の成り立ち">4. 世界の成り立ち</a>
+<a class="toc-h2" href="#d2-5-世界の仕組み">5. 世界の仕組み</a>
+<a class="toc-h3" href="#d2-魔力">魔力</a>
+<a class="toc-h3" href="#d2-魔力の等級">魔力の等級</a>
+<a class="toc-h3" href="#d2-武器">武器</a>
+<a class="toc-h3" href="#d2-錬成者とリンデの能力2026-08-24-整理">錬成者とリンデの能力（2026-08-24 整理）</a>
+<a class="toc-h3" href="#d2-武器を砕かれるということ">武器を砕かれるということ</a>
+<a class="toc-h3" href="#d2-錬成者の数とヒロインが特別な理由">錬成者の数と、ヒロインが特別な理由</a>
+<a class="toc-h3" href="#d2-魔力なし">魔力なし</a>
+<a class="toc-h3" href="#d2-魔物">魔物</a>
+<a class="toc-h3" href="#d2-錬成者の一族魔族">錬成者の一族（＝魔族）</a>
+<a class="toc-h3" href="#d2-神">神</a>
+<a class="toc-h2" href="#d2-6-主要人物">6. 主要人物</a>
+<a class="toc-h3" href="#d2-神の子は3人だけ">神の子は3人だけ</a>
+<a class="toc-h3" href="#d2-ヒロイン-ジークリンデフォンヴァルデンブルク19歳">ヒロイン: ジークリンデ・フォン・ヴァルデンブルク（19歳）</a>
+<a class="toc-h3" href="#d2-主人公-アレンフォングラーヴェン2122歳">主人公: アレン・フォン・グラーヴェン（21〜22歳）</a>
+<a class="toc-h3" href="#d2-皇帝-ジークハルトフォンヴァルデンブルク">皇帝: ジークハルト・フォン・ヴァルデンブルク</a>
+<a class="toc-h3" href="#d2-兄-ジークフリートフォンヴァルデンブルク20歳">兄: ジークフリート・フォン・ヴァルデンブルク（20歳）</a>
+<a class="toc-h3" href="#d2-ルシェイン南の国聖騎士団の長20代後半">ルシェイン（南の国・聖騎士団の長・20代後半）</a>
+<a class="toc-h3" href="#d2-母神-ミラ">母（神）: ミラ</a>
+<a class="toc-h3" href="#d2-盟主国の王-ロレンツォディアウレリア">盟主国の王: ロレンツォ・ディ・アウレリア</a>
+<a class="toc-h3" href="#d2-追撃隊の指揮官-ゲルハルトフォンオストハイム">追撃隊の指揮官: ゲルハルト・フォン・オストハイム</a>
+<a class="toc-h3" href="#d2-帝国の王族の将校-コンラートフォンヴァルデンブルク">帝国の王族の将校: コンラート・フォン・ヴァルデンブルク</a>
+<a class="toc-h3" href="#d2-盟主国の最強の将-ルチアーノディモンテフェロ">盟主国の最強の将: ルチアーノ・ディ・モンテフェロ</a>
+<a class="toc-h3" href="#d2-南の司祭王-アズラフアルカディーシュ">南の司祭王: アズラフ・アル・カディーシュ</a>
+<a class="toc-h3" href="#d2-ヤシマの人物">ヤシマの人物</a>
+<a class="toc-h3" href="#d2-仲間">仲間</a>
+<a class="toc-h3" href="#d2-痛みの仕様">痛みの仕様</a>
+<a class="toc-h2" href="#d2-7-国">7. 国</a>
+<a class="toc-h3" href="#d2-国別イメージカラー">国別イメージカラー</a>
+<a class="toc-h3" href="#d2-各国の軍の性格">各国の軍の性格</a>
+<a class="toc-h2" href="#d2-8-世界地図">8. 世界地図</a>
+<a class="toc-h3" href="#d2-配置">配置</a>
+<a class="toc-h3" href="#d2-地形">地形</a>
+<a class="toc-h3" href="#d2-西と南から出られない理由">西と南から出られない理由</a>
+<a class="toc-h3" href="#d2-逃走ルート">逃走ルート</a>
+<a class="toc-h3" href="#d2-和への航路">和への航路</a>
+<a class="toc-h3" href="#d2-未決">未決</a>
+<a class="toc-h2" href="#d2-9-物語の骨格">9. 物語の骨格</a>
+<a class="toc-h3" href="#d2-露見の順序が章立ての骨になります">露見の順序が章立ての骨になります</a>
+<a class="toc-h3" href="#d2-決めてある場面">決めてある場面</a>
+<a class="toc-h2" href="#d2-10-全体の筋">10. 全体の筋</a>
+<a class="toc-h3" href="#d2-この筋の芯">この筋の芯</a>
+<a class="toc-h3" href="#d2-盟主国の保護37">盟主国の保護（3〜7）</a>
+<a class="toc-h3" href="#d2-南での捕縛と儀式8">南での捕縛と儀式（8）</a>
+<a class="toc-h3" href="#d2-露見1213">露見（12〜13）</a>
+<a class="toc-h3" href="#d2-孤立と和の国1421">孤立と和の国（14〜21）</a>
+<a class="toc-h3" href="#d2-母の死と王の出現1821">母の死と王の出現（18〜21）</a>
+<a class="toc-h3" href="#d2-救世主と誤解を解く段2224">救世主と誤解を解く段（22〜24）</a>
+<a class="toc-h3" href="#d2-終盤の決着2528">終盤の決着（25〜28）</a>
+<a class="toc-h2" href="#d2-11-序盤の設計">11. 序盤の設計</a>
+<a class="toc-h3" href="#d2-帝国戦が教科書になる">帝国戦が教科書になる</a>
+<a class="toc-h3" href="#d2-東で三すくみの外へ出る">東で三すくみの外へ出る</a>
+<a class="toc-h3" href="#d2-北で地形を味方にする">北で地形を味方にする</a>
+<a class="toc-h3" href="#d2-総決算は帝国北部の平原での撤退戦">総決算は帝国北部の平原での撤退戦</a>
+<a class="toc-h3" href="#d2-仲間の加入">仲間の加入</a>
+<a class="toc-h2" href="#d2-12-ゲームシステム">12. ゲームシステム</a>
+<a class="toc-h3" href="#d2-命中と会心は乱数を残す2026-08-24-再決定">命中と会心は乱数を残す（2026-08-24 再決定）</a>
+<a class="toc-h3" href="#d2-硬さと貫通はスキルで作る2026-08-24-決定">硬さと貫通はスキルで作る（2026-08-24 決定）</a>
+<a class="toc-h3" href="#d2-数値の水準は-heartium-の25倍2026-08-25-決定">数値の水準は Heartium の2.5倍（2026-08-25 決定）</a>
+<a class="toc-h3" href="#d2-総勢30人出撃枠1820にしたことで連鎖する調整">総勢30人・出撃枠18〜20にしたことで連鎖する調整</a>
+<a class="toc-h3" href="#d2-目指す戦場の形2026-08-23-オーナー指示">目指す戦場の形（2026-08-23 オーナー指示）</a>
+<a class="toc-h3" href="#d2-戦場の演出2026-08-24-決定">戦場の演出（2026-08-24 決定）</a>
+<a class="toc-h3" href="#d2-軍勢の扱い">軍勢の扱い</a>
+<a class="toc-h2" href="#d2-13-クラス構成">13. クラス構成</a>
+<a class="toc-h2" href="#d2-14-未決事項">14. 未決事項</a>
+<a class="toc-h3" href="#d2-次に手を付けるとよい順">次に手を付けるとよい順</a>
+<a class="toc-h3" href="#d2-物語">物語</a>
+<a class="toc-h3" href="#d2-人物">人物</a>
+<a class="toc-h3" href="#d2-各国">各国</a>
+<a class="toc-h3" href="#d2-システム">システム</a>
+<a class="toc-h3" href="#d2-地図">地図</a>
+<a class="toc-h3" href="#d2-この版で解消したもの">この版で解消したもの</a>
+<a class="toc-h2" href="#d2-15-キャラクターシートの項目">15. キャラクターシートの項目</a>
+<a class="toc-h2" href="#d2-16-制作の土台">16. 制作の土台</a>
+<a class="toc-h3" href="#d2-環境">環境</a>
+<a class="toc-h3" href="#d2-実装するときの調べる順序2026-08-24-オーナー指示">実装するときの調べる順序（2026-08-24 オーナー指示）</a>
+<a class="toc-h3" href="#d2-実装の見通し">実装の見通し</a>
+<a class="toc-h3" href="#d2-絵">絵</a>
+<a class="toc-h3" href="#d2-素材の管理">素材の管理</a>
+<a class="toc-h3" href="#d2-販売">販売</a>
+<a class="toc-h2" href="#d2-17-成果物の置き場所">17. 成果物の置き場所</a>
+<a class="toc-h2" href="#d2-18-関連ファイル">18. 関連ファイル</a>
+<a class="toc-h2" href="#d2-19-スマホで進めるとき">19. スマホで進めるとき</a>
+<a class="toc-h3" href="#d2-2026-08-24-に12件構成へ組み替えました">2026-08-24 に12件構成へ組み替えました</a>
+<a class="toc-h3" href="#d2-運用">運用</a></nav></details>
+    <article><h1 id="d2-srpg-案件ホーム">SRPG 案件ホーム</h1>
+<p>SRPG Studio で作るシミュレーションRPGの設計です。<strong>このファイルが決まったことの正本です。</strong></p>
+<p><strong>セッションの最初は <code>2026-08-24-SRPG-現在地と進め方.md</code> を読むと早く戻れます。</strong> 決まっていること・決まっていないこと・資料の地図・今後の進め方を1枚にまとめてあります。</p>
+<h2 id="d2-作業の前に必ず読む2つ2026-08-24-オーナー指示">作業の前に必ず読む2つ（2026-08-24 オーナー指示）</h2>
+<p><strong>SRPG の制作を進めるときは、毎回この2つを読んでから手を動かします。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>桜井政博氏の設計原則.md</code></td>
+<td>面白さとは何かの一般論。原則29件にIDを振ってある（S-A1 など）</td>
+</tr>
+<tr>
+<td><code>TS氏の設計原則.md</code></td>
+<td>SRPGでその面白さをどう実装したか。原則32件にIDを振ってある（T-01 など）</td>
+</tr>
+</tbody>
+</table></div>
+<p>役割が違うので両方が要ります。<strong>設計の判断とQAレビューでは、このIDで参照します</strong>（「S-A5に沿う」「T-06で見送った」のように書く）。</p>
+<p>タイトルは未定です。案件名の表記は「SRPG」で統一します。</p>
+<h2 id="d2-保存先ルール">保存先ルール</h2>
+<ul>
+<li>デスクトップ上のSRPG関連制作物は <code>デスクトップ\SRPG\</code> に集約し、他案件の成果物フォルダとは独立させます。</li>
+<li>保存先の分類は次のとおりです。<strong>SRPG Studio 本体のプロジェクト <code>Project1</code> はデスクトップ直下に置いたままにします</strong>（2026-08-21 オーナー指示。SRPG Studio の「最近開いたプロジェクト」の履歴を切らないため）。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>フォルダ</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-設計・資料</code></td>
+<td>設計書と資料</td>
+</tr>
+<tr>
+<td><code>02-キャラ</code></td>
+<td>キャラクター画像</td>
+</tr>
+<tr>
+<td><code>03-素材</code></td>
+<td>その他の素材</td>
+</tr>
+<tr>
+<td><code>04-なろう版</code></td>
+<td>小説投稿サイト向けの原稿</td>
+</tr>
+<tr>
+<td><code>05-参考作品</code></td>
+<td>参考にする既存作品の抽出データと分析（2026-08-22 追加）</td>
+</tr>
+<tr>
+<td><code>90-過去版</code></td>
+<td>旧版</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>今後、SRPG関連制作物を <code>デスクトップ\Company成果物\</code> へ新規保存しません。</li>
+</ul>
+<h2 id="d2-1-位置づけと方針">1. 位置づけと方針</h2>
+<ul>
+<li><strong>空き時間の趣味</strong>として進めます。本業と個人事業を優先します</li>
+<li><strong>締切を置きません。制作にかかる時間も見積もりません</strong>（2026-08-20 オーナー指示）</li>
+<li><strong>全部作り切ってから公開します。</strong> 章ごとの段階公開はしません</li>
+<li><strong>効率化と仕組み化はします。</strong> 同じ手順を繰り返せる形にしてから量を積みます</li>
+<li><strong>ボリュームは Heartium 同等以上にします</strong>（2026-08-23 オーナー指示）。下限はマップ86面・話数30・台詞17,012件・シナリオ447,709字・自軍30人・配置された敵2,774体・イベント1,508個。内訳と根拠は <code>2026-08-23-SRPG-章配置案.md</code> の2節</li>
+<li>最終的に <strong>Steam で販売</strong>します</li>
+</ul>
+<h2 id="d2-2-目指す体験">2. 目指す体験</h2>
+<p>オーナーの言葉をそのまま置きます。</p>
+<blockquote>
+<p>絶望。ギリギリの戦い。恐怖。どんでん返し。激熱展開。喪失感と安堵感。</p>
+</blockquote>
+<p>並べ替えると <strong>絶望 → 抵抗 → 紙一重の突破 → 代償</strong> という曲線になります。絶望的な盤面を実際に乗り越える体験を作ります。</p>
+<p><strong>設定は王道を避け、感情の曲線は王道でいきます。</strong></p>
+<p>序盤は親切なチュートリアルマップを何枚か置いたうえで、山場を早めに持ってきます。Steam の返金は購入14日以内かつプレイ2時間以内なので、最初の2時間で掴む必要があります。</p>
+<h2 id="d2-3-参照作品">3. 参照作品</h2>
+<p><strong>TS氏の3作</strong>（Heartium、久遠の彼方、新説魔法少女）を参考にします。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>学ぶところ</th>
+<th>追わないところ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>敵味方双方に理がある物語</td>
+<td>総勢50人以上のキャラ</td>
+</tr>
+<tr>
+<td>集団で戦うゲーム性</td>
+<td>戦闘アニメの全自作</td>
+</tr>
+<tr>
+<td>手ごわい難易度</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Heartium の三すくみは命中・回避±20、ダメージ±2。この数値に寄せます。</p>
+<p>Heartium と久遠の彼方は実データまで分析しました。詳細は <code>2026-08-22-SRPG-Heartium分析.md</code> と <code>2026-08-22-SRPG-久遠の彼方分析.md</code> にあります。</p>
+<p>2作で共通していたのは、台詞の中央値が20〜22文字であること、主人公の台詞比率が12.7%であること、増援をほとんど使わないことの3点です。規模が2.6倍違っても変わりませんでした。</p>
+<p>久遠の彼方で新しく入った要素は3つあります。<strong>自由行動パート</strong>（1マップに最大108箇所の会話ポイント）、<strong>MPを使う技システム</strong>（技を武器データとして持たせる）、<strong>「ドラマ / リアル」という難易度名</strong>です。採否は未定です。</p>
+<p>2作から取り込めるものは <code>2026-08-22-SRPG-参考2作から使える素材とシステム.md</code> に一覧があります。<strong>数値バランスやシステムの設計は許可なしで使えます</strong>。素材は配布元から入手し、規約を確認してから使います。Steam販売を予定しているので、有料ゲームでの利用可否は必ず見ます。</p>
+<p><strong>差別化の軸は絵です。</strong> 造形の基準は <code>../creative/owner-visual-preferences.md</code> に確定しています。</p>
+<h2 id="d2-4-世界の成り立ち">4. 世界の成り立ち</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>時期</th>
+<th>出来事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>遠い過去</td>
+<td><strong>神々</strong>がこの世界にいた。土着の存在で、異界から来たのではない</td>
+</tr>
+<tr>
+<td>千年以上前</td>
+<td>異界（魔界）が<strong>軍勢</strong>に襲われる。世界を滅ぼす規模の敵</td>
+</tr>
+<tr>
+<td>同時期</td>
+<td><strong>魔族が敗れ、この世界へ逃げてきた。</strong> 数人。魔物も連れてきた</td>
+</tr>
+<tr>
+<td>直後</td>
+<td><strong>こちらでは魔物の制御が効かなくなり、暴れ回った</strong>（和の国を除く）</td>
+</tr>
+<tr>
+<td>直後</td>
+<td>魔族が「討伐できる」と<strong>魔力武器を人類に渡し、崇められた。</strong> 神の血として君臨する構造ができる</td>
+</tr>
+<tr>
+<td>千年間</td>
+<td>魔族は<strong>千年後に軍勢が追ってくることを知っていた。</strong> 対抗する軍を作るため、血統で魔力を管理し、階層を作って人類を統治した</td>
+</tr>
+<tr>
+<td>—</td>
+<td><strong>初代の魔族たちは死んだ</strong>（復活させるかは未定）</td>
+</tr>
+<tr>
+<td><strong>22〜23年前</strong></td>
+<td><strong>ゲートが広がり始める。</strong> 神々は自分たちが向かえば全滅すると分かっていた</td>
+</tr>
+<tr>
+<td>同時期</td>
+<td><strong>神々は出撃の前に血を残した。</strong> 土着の力をこの世界に残す保険で、子を作ることが目的、人間との関係はその手段</td>
+</tr>
+<tr>
+<td><strong>20年前</strong></td>
+<td>神々が軍勢を抑えるため魔界へ向かい、<strong>全滅した</strong></td>
+</tr>
+<tr>
+<td>同時期</td>
+<td><strong>ヒロインの母だけが残った。最後に子を成したため、出撃の時点でまだ身重だった</strong></td>
+</tr>
+<tr>
+<td><strong>19年前</strong></td>
+<td>ヒロイン誕生。<strong>神と魔族のハーフ</strong></td>
+</tr>
+<tr>
+<td>その後</td>
+<td>母は<strong>身を挺してゲートを抑えに行く。</strong> ヒロインの幼少期にいなくなる</td>
+</tr>
+<tr>
+<td>現在</td>
+<td><strong>記録が失われ、今の王族は真実を知らない。</strong> 自分たちを神の血だと信じている。魔物を討伐し続けているが、同胞だと気づいていない</td>
+</tr>
+<tr>
+<td>現在</td>
+<td>ヒロインが帝国から逃亡。<strong>軍勢の襲来は物語の最終盤</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>千年前の魔族の来訪と、20年前の神々の出撃は別の出来事です。魔族が逃げてきてから千年のあいだ、ゲートは小さいまま保たれていました。</p>
+<p><strong>神々が20年前後に人間と子を成した理由は、ゲートが広がり始めたからです。</strong> 数年かけて出撃の準備をし、血を残す作業もその数年に分散しました。主人公の父は早い時期に、ヒロインの母は最後に子を成しています。<strong>主人公とヒロインが同時代に存在すること自体が、22〜23年前の判断の結果です。</strong></p>
+<h2 id="d2-5-世界の仕組み">5. 世界の仕組み</h2>
+<h3 id="d2-魔力">魔力</h3>
+<p><strong>全員が魔力を生まれ持ちます。</strong> 強さは<strong>血統で決まり</strong>、生涯変わりません。弱い血筋は何世代も弱いまま貧しいままで、強い血筋が貴族になり、最も強い血筋が王族になります。</p>
+<p>生後すぐに測定でき、等級が判明します。<strong>生まれた時点で人生の道筋が決まる社会</strong>です。</p>
+<p><strong>この仕組みは魔族が設計しました。</strong> 強い兵を計画的に生産するための育種計画だったことになります。露見したときの衝撃が大きい事実です。</p>
+<h3 id="d2-魔力の等級">魔力の等級</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>等級</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>微</td>
+<td>日用品程度のものしか作れない</td>
+</tr>
+<tr>
+<td>弱</td>
+<td>兵にはなれない。職人や農民</td>
+</tr>
+<tr>
+<td>並</td>
+<td>一般兵になれる</td>
+</tr>
+<tr>
+<td>強</td>
+<td>精鋭。小隊長級</td>
+</tr>
+<tr>
+<td>極</td>
+<td>将、上級貴族</td>
+</tr>
+<tr>
+<td>冠</td>
+<td>錬成者の一族。王族。<strong>帝国は15人、他の5国は各4〜5人</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-武器">武器</h3>
+<p><strong>錬成者が「無銘武器」を作ります。</strong> そこに自分の魔力を流し込むと<strong>自分専用の武器</strong>になり、<strong>生涯で一本しか持てません。</strong> どの無銘武器を選ぶかが人生の分岐で、良い無銘武器は高価です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>種類</th>
+<th>中身</th>
+<th>MP</th>
+<th>消耗</th>
+<th>性能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>一般武器</strong></td>
+<td>錬成されていない、ただの鉄</td>
+<td>消費しない</td>
+<td>する</td>
+<td>低い</td>
+</tr>
+<tr>
+<td><strong>無銘武器</strong>（未注入）</td>
+<td>錬成済みだが誰の魔力も入っていない</td>
+<td>消費しない</td>
+<td>しにくい</td>
+<td>一般武器よりやや上</td>
+</tr>
+<tr>
+<td><strong>魔力武器</strong>（注入済み）</td>
+<td>魔力を流して自分専用にしたもの</td>
+<td><strong>消費する</strong></td>
+<td>そう簡単には壊れない</td>
+<td>最も高い</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>魔力武器は剣士も魔法職も同じくMPを消費します。<strong>MPが尽きれば使えません</strong></li>
+<li>他人の魔力武器を奪っても使えません</li>
+<li><strong>未注入の無銘武器は魔力を流さないまま使えます。</strong> 本領は出ませんが、魔力が弱い者には現実的な選択です</li>
+</ul>
+<h3 id="d2-錬成者とリンデの能力2026-08-24-整理">錬成者とリンデの能力（2026-08-24 整理）</h3>
+<p><strong>能力と呼び方を分けました。</strong> 呼び方のうち3件は仮です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>使い手</th>
+<th>能力</th>
+<th>呼び方</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錬成者（各国の王族）</td>
+<td>無銘武器の作成</td>
+<td><strong>錬成</strong></td>
+<td>誰の魔力も入っていない器を作る。使い手が自分の魔力を流して初めて魔力武器になる</td>
+</tr>
+<tr>
+<td>錬成者</td>
+<td>武器の強化</td>
+<td><strong>強化錬成</strong></td>
+<td><strong>そのマップの間だけ効き、上がり幅も小さい。</strong> 敵側の機能</td>
+</tr>
+<tr>
+<td><strong>リンデ</strong></td>
+<td>武器の強化</td>
+<td><strong>強化錬成</strong></td>
+<td><strong>同じ能力だが恒久的で、上がり幅が跳ね上がる。</strong> 章の合間に行い、回数に上限がある</td>
+</tr>
+<tr>
+<td><strong>リンデ</strong></td>
+<td>味方のMP回復</td>
+<td><strong>供魔</strong></td>
+<td>戦闘中に味方へ魔力を渡す</td>
+</tr>
+<tr>
+<td><strong>リンデ</strong></td>
+<td>別格の無銘武器の作成</td>
+<td><strong>錬成</strong></td>
+<td>通常より格上の器を作る。<strong>終盤だけ「上位錬成」と呼び分ける案は残す</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>強化錬成は同じ名前で、使い手によって性能が変わります</strong>（2026-08-24 オーナー判断）。錬成者がかければそのマップの間だけの小さな底上げで、リンデがかければ恒久的に跳ね上がります。<strong>呼び分けないことで、彼女が別格なのは能力の種類ではなく質だと示せます。</strong></p>
+<p><strong>リンデの強化錬成が跳ね上がる理由と、供魔ができる理由には、まだ設定上の説明がありません。</strong> 採否は未決ですが、<code>2026-08-23-SRPG-固有ギミック案.md</code> の1節に<strong>魔族の血が「他人の魔力に干渉する」力を与えているとする案</strong>を書いてあります。</p>
+<h3 id="d2-武器を砕かれるということ">武器を砕かれるということ</h3>
+<p>武器と本人は魔力で繋がっています。<strong>砕かれると繋がりが切れ、魔力が霧散して二度と戻りません。</strong></p>
+<p>生涯一本の制約があるので新しい器も作れず、以後は一般武器しか持てません。魔道士なら魔法が使えなくなり、剣士なら身体強化が消えて素の腕力だけになります。</p>
+<p><strong>命はありますが、将としては終わりです。</strong></p>
+<h3 id="d2-錬成者の数とヒロインが特別な理由">錬成者の数と、ヒロインが特別な理由</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>国</th>
+<th>錬成者の数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帝国</td>
+<td><strong>15人</strong></td>
+</tr>
+<tr>
+<td>他の5国</td>
+<td>各4〜5人</td>
+</tr>
+</tbody>
+</table></div>
+<p>3倍の開きがあります。<strong>ここまで差があっても均衡が破れなかったので、数では届かなかったという歴史が先にあります。</strong></p>
+<p>リンデが変えたのは量ではなく質です。15人が作り続ける無銘武器の量が一般兵と精鋭の底を支え、その上に彼女が作る最上位の武器と、既存の魔力武器への強化が乗ります。<strong>生産設備が15人分あっても、その全部の成果に後から価値を足せるのは彼女だけです。</strong></p>
+<p>だから彼女が逃げても帝国は倒れません。倒れないから追撃に兵を割けます。<strong>ただし上澄みが止まるので、統一に踏み出す条件が消えます。</strong> 皇帝が急ぐ理由がここに収まります。</p>
+<h3 id="d2-魔力なし">魔力なし</h3>
+<p><strong>血統で全てが決まる世界の最底辺です。</strong> 武器を持てず職にも就けないので見下されて生きていますが、稀に生まれるだけで、どの国にも数十人はいます。</p>
+<p>彼らは「魔力を持てない」のではなく「<strong>魔力を留められない</strong>」体です。魔力が通り抜けるので自分の器を作れません。</p>
+<p><strong>そして彼らだけが、他人の魔力武器を砕けます。</strong> 触れれば魔力を吸い出せるからです。魔族が作った支配の仕組みに空いた穴で、恐怖するのは人類より王族の側かもしれません。</p>
+<p>物語の途中でこれが露見し、<strong>世界の前提が崩れます</strong>。</p>
+<h4 id="d2-帝国の魔力なし部隊2026-08-22-オーナー決定">帝国の魔力なし部隊（2026-08-22 オーナー決定）</h4>
+<p><strong>帝国だけが先に知っていました。</strong> 国内の魔力なしを把握して囲い、部隊に編成しています。公式には番号だけの特務隊で、兵の間では蔑称のまま <strong>ヌル隊</strong> と呼ばれます（ヌル＝等級ゼロ）。</p>
+<p><strong>なぜ今まで使わなかったか</strong>: 一度使えば全世界が真似します。魔力武器の体系は魔族が作った支配の仕組みなので、それが崩れれば帝国の支配基盤も崩れます。<strong>それを承知で切ったということは、リンデを取り戻すためなら国是の土台を賭けるということです。</strong></p>
+<p>囲えた理由は、魔力なしが最底辺として管理されてきたからです。武器を持てず職にも就けないので所在が国に握られています。<strong>皇帝は娘を資源として扱う人物なので、魔力なしを資源として使うことにも葛藤がありません。</strong></p>
+<p><strong>7の大敗北で初めて投入されます。</strong> 偶然の事故ではなく、帝国が舞台を用意して見せつける形になります。以後この部隊は脅威として残り続けます。</p>
+<h3 id="d2-魔物">魔物</h3>
+<p>魔族と一緒に魔界から逃げてきた生き物です。<strong>こちらでは制御が効かず暴れ回りました。</strong></p>
+<p>大陸では討伐対象の害獣として狩られています。王族は自分たちの縁者だと気づいていません。</p>
+<p><strong>和の国だけが違います。</strong> 魔界と繋がる<strong>ゲート</strong>があるため魔物を制御でき、友人として接しています。神として祀っているのではなく、<strong>そもそも神格化していません。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>大陸</th>
+<th>和の国</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>魔族の立場</td>
+<td>神として君臨する</td>
+<td>当たり前に暮らす隣人</td>
+</tr>
+<tr>
+<td>魔物との関係</td>
+<td>討伐対象の害獣</td>
+<td>友人</td>
+</tr>
+<tr>
+<td>人類との関係</td>
+<td>支配と被支配</td>
+<td>対等</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>異常なのは大陸のほうです。</strong></p>
+<h3 id="d2-錬成者の一族魔族">錬成者の一族（＝魔族）</h3>
+<p><strong>角が生え、耳が長い。隠せず、一族の全員に生えます。</strong> 生まれた瞬間に王族と分かるので、王位を騙ることができません。民衆は<strong>神聖なもの</strong>として崇めています。</p>
+<p><strong>王家の名がそのまま国名になります。</strong> 魔族の一族がそのまま国になった順序だからです。露見の場面で「国の名は魔族の名だった」という形になり、大陸中の統治が同時に揺らぐ設計に名前のレベルで裏付けが入ります。<strong>この規則は大陸5国に適用し、和の国だけは適用しません</strong>（和の王家は魔族ではないため）。</p>
+<p>実際は魔族です。<strong>神の血ではありません。</strong></p>
+<p>真実は<strong>まず主人公たちが知り、いずれ世界が知ります。</strong> 露見すると各国の王が同じ存在だと分かるので、<strong>大陸中の統治が同時に揺らぎます。</strong></p>
+<p>同じ角と耳が、崇拝の象徴から憎悪の的に変わります。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>露見前</th>
+<th>露見後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>民衆の目</td>
+<td>神の血として拝む</td>
+<td>魔物として恐れる</td>
+</tr>
+<tr>
+<td>逃げにくい理由</td>
+<td>目立ちすぎて隠れられない</td>
+<td>見つかれば殺されかねない</td>
+</tr>
+<tr>
+<td>主人公たちの立場</td>
+<td>皇女を攫った反逆者</td>
+<td>魔物を匿う者</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-神">神</h3>
+<p><strong>土着の存在</strong>で、複数いました。<strong>20年前、軍勢を抑えるために魔界へ向かい、全滅しています。</strong></p>
+<p><strong>ヒロインの母だけが身ごもっていたため残りました。</strong> いまは和の国のゲートを身を挺して抑えています。ゲートが広がり続けているので、<strong>母の力が限界に近づくほど軍勢が近づきます。</strong> 世界に組み込まれた時間制限です。</p>
+<p>母は死んでいません。ヒロインは幼少期の記憶を持っているので、<strong>会いに行く動機があります</strong>。</p>
+<h2 id="d2-6-主要人物">6. 主要人物</h2>
+<h3 id="d2-神の子は3人だけ">神の子は3人だけ</h3>
+<p>アレン、リンデ、ルシェインの3人です。<strong>角も長い耳もなく、魔力等級の測定にも映りません。</strong> アレンとリンデは自分の血を知らず、ルシェインだけが幼少期から知っています。</p>
+<p><strong>痛みを消せるのはこの3人</strong>なので、アレンの唯一性は血の偶然です。二人が絆だと思い込んでいたものが、中盤で崩れます。崩れた後に残るのは、リンデが自分の意志で選んだという事実だけです。</p>
+<h3 id="d2-ヒロイン-ジークリンデフォンヴァルデンブルク19歳">ヒロイン: ジークリンデ・フォン・ヴァルデンブルク（19歳）</h3>
+<p>3つの特徴が、<strong>血の衝突</strong>という一点から出ています。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>特徴</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>他の錬成者より<strong>強い無銘武器を作れる</strong></td>
+<td>神と魔族の両方の力を持つから</td>
+</tr>
+<tr>
+<td>他の錬成者より<strong>代償が大きい</strong>（激しい痛み）</td>
+<td>その二つが体の中でぶつかるから</td>
+</tr>
+<tr>
+<td><strong>戦闘力が弱い</strong></td>
+<td>力が衝突に食われているから</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>彼女は自分の出自を途中まで知りません。</strong> 知るのは終盤、和の国で母と再会したときです。</p>
+<p><strong>逃亡の理由は痛みです。</strong> 錬成のたびに耐えがたい痛みを負い、<strong>皇帝はそれを知りながら命じ続けました。</strong></p>
+<p><strong>能力は3つあります。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錬成</td>
+<td>無銘武器を作る。他の錬成者より強いものを作れる</td>
+</tr>
+<tr>
+<td>強化</td>
+<td><strong>既にある魔力武器の性能を跳ね上げる</strong>（彼女だけができる）</td>
+</tr>
+<tr>
+<td>戦闘中</td>
+<td>自分のHPを削って味方のMPを回復させる。<strong>HP上限ごと下がる</strong>ので回復魔法では戻せない。マップが終われば戻る</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>呼び名の使い分けを演出に使います。</strong> 帝国内では誰も短く呼ばず、正式名かジークリンデ殿下で通ります。<strong>主人公が初めてリンデと呼ぶ場面が、彼女が皇女でなくなる境目です。</strong> 皇帝と追手は最後まで正式名で呼ぶので、同じ人物を指す二つの名前が対立の構図をそのまま示します。</p>
+<h3 id="d2-主人公-アレンフォングラーヴェン2122歳">主人公: アレン・フォン・グラーヴェン（21〜22歳）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>個人名</td>
+<td>アレン（造語。ゲルマン風）</td>
+</tr>
+<tr>
+<td>家名</td>
+<td>グラーヴェン（母方。下級貴族の最底辺）</td>
+</tr>
+<tr>
+<td>年齢</td>
+<td>リンデより2、3歳上</td>
+</tr>
+<tr>
+<td>魔力等級</td>
+<td>強。母方の血統がそのまま出た数字</td>
+</tr>
+<tr>
+<td>神の血</td>
+<td>父親が神。<strong>魔力等級の測定に映らない</strong></td>
+</tr>
+<tr>
+<td>魔力武器</td>
+<td><strong>母から贈られた無銘武器に魔力を流した片手剣</strong>。名前、外見、贈られた時期は未決</td>
+</tr>
+</tbody>
+</table></div>
+<p>個人名が2音で家名が4音なので、古い家が名前だけ残っている形になります。</p>
+<p><strong>髪は暗い赤（くすんだ煉瓦色）です</strong>（2026-08-22 決定）。既存の登場人物は青緑・黒・灰青緑・白金・銀で暖色が1人もいないので、<strong>主人公だけが暖色</strong>になり、画面で目が行きます。目は淡い氷青で、赤い髪と対比させます。</p>
+<p><strong>家柄と嫡子の説明が一つの事情から出ます。</strong> 神は角も長い耳もなく人間と見分けが付かないので、母の家に婿として入っていました。素性の知れない男を婿に取れたのは、家が下級貴族の最底辺で家格を問う余裕がなかったからです。その婿が数年で失踪し、家はさらに評判を落としました。息子は母方の家名を継ぐ嫡子として通ります。</p>
+<p><strong>母は夫が神だと知りませんでした。</strong> 去った理由も知らないので、息子に伝えようがありません。彼が自分の血を知らない状態が保たれます。</p>
+<p><strong>等級に映らないことの帰結</strong>: 護衛小隊長への抜擢は、家柄と等級の条件を満たしただけの人事でした。帝国から見れば彼は最後までただの下級貴族の小隊長で、追撃の理由も皇女を攫った反逆者という一点だけです。そのぶん、手を繋げば痛みが消える現象を誰も説明できません。終盤で彼の血が明かされるときも証拠が出せないので、証言か記録に頼ることになります。</p>
+<p><strong>母は健在です。</strong> 逃亡後、グラーヴェン家は反逆者の家として取り潰され、母は身柄を押さえられます。アレンは帰る場所を失ったうえで、母を握られた状態で逃げ続けます。<strong>追撃隊の指揮官が元上官なら、これは最も効く交渉材料です。</strong></p>
+<p>彼は護衛小隊長として、<strong>彼女が壊れていくのを誰よりも近くで見てきました。</strong> 祖国かリンデかで彼女を選んだのは、忠義でも恋でもなく、それを見続けた末の判断です。</p>
+<h4 id="d2-性格とリンデとの関係">性格とリンデとの関係</h4>
+<p>アレンは<strong>穏やかだが頑固</strong>です。生真面目で落ち着いており、感情を言葉にするより先に必要な行動を取ります。普段は相手の判断を待ちますが、リンデの意思や身体が踏みにじられる場面では、皇帝の命令にもリンデ本人の自己犠牲にも従いません。</p>
+<p>リンデの代わりに何でも決める人物にはしません。父から意思を無視されてきた彼女に対し、アレンは小さな変化に気づき、助ける前に本人の意思を確かめます。<strong>彼といるときだけ、リンデは「自分が何をしたいか」を考えられます。</strong> 手を握る行為は痛みを消す能力であると同時に、本人の同意を確かめる仕草になります。</p>
+<p>一方で、アレンは自分の苦痛を隠します。逃亡後に母が帝国へ拘束されたことも一人で抱え込み、リンデへ伝えられません。相手の意思を尊重しながら、判断材料を隠すことで同じ意思決定を妨げてしまう点が弱さです。</p>
+<p>恋愛には鈍く、護衛としての責任と個人的な感情を区別できません。中盤でルシェインもリンデの痛みを消せると判明し、二人が特別だと思っていた根拠は崩れます。それでもリンデがアレンを選ぶことで、関係の根拠が血の相性ではなく、互いの意思だったと確定します。</p>
+<p>戦闘では<strong>片手剣</strong>を使います。母から贈られた無銘武器に、自分の魔力を流して専用武器にしました。魔力武器は剣一本で、盾を持たせる場合は一般装備として扱います。逃亡後もこの剣を持ち続けるため、帝国に拘束された母との繋がりが戦闘中にも残ります。</p>
+<h3 id="d2-皇帝-ジークハルトフォンヴァルデンブルク">皇帝: ジークハルト・フォン・ヴァルデンブルク</h3>
+<p><strong>初代の魔族が残した指示は「最強の軍を作れ」でした。</strong> 本当の目的は千年後の軍勢への対抗でしたが、記録が失われ、指示の言葉だけが残りました。<strong>帝国は代々これを「大陸を統一せよ」と読んできました。</strong></p>
+<p>中央の平野という位置は、全方向に敵を抱える不利であると同時に、統一しなければ安全にならないという理屈にも直結します。ただし一方向に踏み出せば背後を取られ、周辺国も帝国が動けば組むので、<strong>均衡が長く続いてきました。</strong></p>
+<p>19年前、リンデが生まれます。数ではなく質で差がつくので、複数の国を同時に相手取る目が出ました。<strong>皇帝の代で初めて国是に手が届きました。</strong></p>
+<ul>
+<li><strong>娘への感情はありません。</strong> 資源として扱うことに葛藤がなく、国是への執着がその位置に入っています</li>
+<li><strong>権力もカリスマも極めて強い絶対王政です。</strong> 暴君ではなく、臣下も民も心服しています。追撃隊が追うのも命令だからではなく皇帝を信じているため</li>
+<li>カリスマがあるぶん、娘への無関心は臣下から見えていません。<strong>逃亡の理由が帝国内で理解されないので、彼女は我儘な皇女として扱われます</strong></li>
+<li><strong>妻の正体を知りません。</strong> 神だと知らず、去った理由も知らず、娘の血に神が混じっていることも知りません</li>
+</ul>
+<p>結果として、皇帝はリンデの能力を「千年の血統管理がついに実を結んだ成果」だと解釈しています。<strong>国是の誤読と、娘の力の誤読が二重になっています。</strong> 間違った指示を、間違った理由で果たそうとしている人物です。</p>
+<h3 id="d2-兄-ジークフリートフォンヴァルデンブルク20歳">兄: ジークフリート・フォン・ヴァルデンブルク（20歳）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>年齢</td>
+<td><strong>20歳。リンデの1歳上</strong>（2026-08-22 オーナー指示で26歳から変更）</td>
+</tr>
+<tr>
+<td>体格</td>
+<td><strong>長身だが細身。</strong> 筋肉で見せず、佇まいと大きな剣で強さを出す</td>
+</tr>
+<tr>
+<td>立場</td>
+<td>後継者。<strong>母は皇帝の先妻で、リンデとは異母兄妹</strong></td>
+</tr>
+<tr>
+<td>錬成</td>
+<td><strong>弱い。</strong> 冠の魔力が全部戦闘に回っている</td>
+</tr>
+<tr>
+<td>戦闘力</td>
+<td><strong>極めて高い。</strong> 帝国最強の武人</td>
+</tr>
+<tr>
+<td>性格</td>
+<td>父に似て非情で冷酷</td>
+</tr>
+<tr>
+<td>妹への感情</td>
+<td>能力の高さから<strong>尊敬</strong>している</td>
+</tr>
+<tr>
+<td>痛みへの態度</td>
+<td>知っていて憐れんでいるが、<strong>父の悲願のために仕方ないと割り切っている</strong></td>
+</tr>
+<tr>
+<td>結末</td>
+<td><strong>終盤で仲間になる</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>皇帝と主人公の中間に立つ人物です。皇帝は葛藤がなく、兄は妹を尊敬しているぶん割り切りが必要になります。<strong>割り切れるという事実そのものが彼の非情さです。</strong></p>
+<p>主人公との対比もはっきりします。同じものを見て、同じように憐れみました。それでも片方は連れて逃げ、片方は残ります。二人の差は情の有無ではなく、国是を上に置くかどうかだけです。</p>
+<p><strong>錬成が弱いので、妹が逃げた穴を兄では埋められません。</strong> 皇帝の焦りが本物になります。</p>
+<p><strong>崩れ方は露見です。</strong> 加入は終盤で、同時に3つを失います。</p>
+<ol type="1">
+<li><strong>父の悲願の根拠。</strong> 千年前の指示は軍勢への対抗であって、統一ではなかった</li>
+<li><strong>妹に強いてきたものの意味。</strong> 「仕方なさ」を支えていたのが誤読なので、彼女が10年以上負ってきた痛みに目的がなかったことになる</li>
+<li><strong>自分の血。</strong> 王家は神の血ではなく魔族。角と長い耳が神聖の証だという前提が消え、後継者としての正統性も消える</li>
+</ol>
+<p>合流の動機は贖罪ではなく<strong>確認</strong>です。妹が何のために痛みを負ったのか、まだ意味があるとすればどこにあるのか。<strong>終盤の護衛戦で最大の戦力になり、19年間ずっと妹の下にいた男が最後に妹を守る側へ回ります。</strong></p>
+<p>継母とは距離があり、失踪も他人事でした。そのため母の正体について何も知らず、証言もできません。</p>
+<h3 id="d2-ルシェイン南の国聖騎士団の長20代後半">ルシェイン（南の国・聖騎士団の長・20代後半）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>立場</td>
+<td>南の聖騎士団の長。<strong>王家ではなく角なしの人間</strong></td>
+</tr>
+<tr>
+<td>血</td>
+<td>3人目の神の子。<strong>幼少期から知っている</strong>（南の神殿に秘された記録で知った）</td>
+</tr>
+<tr>
+<td>生い立ち</td>
+<td><strong>神童として選ばれ、神殿に引き取られた</strong></td>
+</tr>
+<tr>
+<td>王家の正体</td>
+<td><strong>魔族だと知っている。だから司祭王を崇拝していない</strong></td>
+</tr>
+<tr>
+<td>信仰</td>
+<td>南の神権は道具。信じているのは自分の血</td>
+</tr>
+<tr>
+<td>リンデの血</td>
+<td><strong>知らない。</strong> 王家＝魔族としか思っていない</td>
+</tr>
+<tr>
+<td>最後</td>
+<td><strong>主人公たちに討たれない。</strong> 南ごと軍勢に飲まれて消える</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>魔族を神として崇める組織の頂点近くにいる男が、本物の神の血を引いている</strong>という倒錯です。誰も知りません。</p>
+<p>才能を認められて神殿に入った実感と、記録が示した血の裏付けが一致します。<strong>「自分は選ばれている」が二重に補強された状態で育ちました。</strong> 周囲の大人が偽物を神として崇めるのを、子供のころから知りながら見てきたことになります。</p>
+<p><strong>一方通行の解釈をします。</strong> 彼はリンデを魔族だと理解しています。その魔族の痛みを自分の神の血が鎮めた。<strong>二つの血が響き合ったのではなく、自分が上だから収まったと読みます。</strong> 部分的に本当のことを知っているので訂正が入りません。</p>
+<p><strong>リンデは手札を切れません。</strong> アレンにも同じことができると言えば彼の確信は崩れますが、それを言えばアレンの価値が跳ね上がるか、嫉妬で殺されます。彼女自身もその時点で自分の血を知りません。</p>
+<p>アレンとは5、6歳しか離れていないので、対比が世代差ではなく境遇の差になります。同じくらいの年齢で、片方は最底辺の家から等級だけで小隊長になり、片方は神権国家の頂点近くにいます。</p>
+<h3 id="d2-母神-ミラ">母（神）: ミラ</h3>
+<p>神なのでどの国の命名規則にも属さない短い名にしました。<strong>ヤシマでは別の呼び名で祀られていて、本当の名を知るのはリンデだけ</strong>という案が未決で残っています（終盤で名前を呼ぶ場面が作れる）。</p>
+<p>20年前の出撃で残った唯一の神です。ヤシマでゲートを身を挺して抑えています。<strong>ゲートが広がり続けているので、母の力が限界に近づくほど軍勢が近づきます。</strong> 世界に組み込まれた時間制限です。</p>
+<p>リンデは幼少期の記憶を持っているので、<strong>会いに行く動機があります。</strong> 再会するのは終盤で、<strong>千年前の真実を長く聞いた直後に、目の前で殺されます。</strong></p>
+<h3 id="d2-盟主国の王-ロレンツォディアウレリア">盟主国の王: ロレンツォ・ディ・アウレリア</h3>
+<p>王家名＝国名の規則どおりの名乗りです。柔らかい音を人物像に合わせました。</p>
+<p><strong>優しい人物です。</strong> 保護中もリンデに錬成を強いません。ただし貴族議会があり、王の権力は絶対ではありません。<strong>最強の将が失墜すれば、王の言葉は議会に通らなくなります。</strong></p>
+<p><strong>皇帝との対比がここで完成します。</strong> 冷酷だが絶対的な権力とカリスマを持つ父と、優しいが議会に勝てない王。娘を資源として扱う男が守り切れる立場にいて、人として扱う男が守れません。<strong>主人公たちはこの王を恨めません。誰も悪意を持たないまま居場所が消えます。</strong></p>
+<h3 id="d2-追撃隊の指揮官-ゲルハルトフォンオストハイム">追撃隊の指揮官: ゲルハルト・フォン・オストハイム</h3>
+<p>帝国は等級がそのまま身分なので、上官は貴族名です。実直な響きを当てました。</p>
+<p><strong>アレンの元上官です。</strong> 動機は命令ではなく<strong>皇帝への心服</strong>で、信仰に近いものです。彼が信じている皇帝は千年前の指示を誤読しています。<strong>信仰の対象が間違った前提の上に乗っているので、彼は最も誠実に間違い続ける人物になります。</strong></p>
+<p>序盤では倒せません。撤退戦でも逃げ切るだけです。</p>
+<h3 id="d2-帝国の王族の将校-コンラートフォンヴァルデンブルク">帝国の王族の将校: コンラート・フォン・ヴァルデンブルク</h3>
+<p><strong>立ち絵 <code>09-敵国王族</code> の役割です</strong>（2026-08-22 に確定）。白金髪の青年、後方へ流れる細い黒角、黒と暗赤の礼装、華奢、細身剣。黒と暗赤は皇帝ジークハルトの軍装法衣と系統が近く、帝国の意匠として読めます。角があるので王族の規則も満たします。</p>
+<p><strong>リンデの従弟</strong>で、追撃隊に監軍として同行します。逃げられて王族の面目が潰れているので、血族が回収に来る動機が立ちます。<strong>追ってくるのが昨日までの同僚だけでなく身内にもなる</strong>ので、序盤の圧が一段増えます。</p>
+<p>華奢で細身剣なので武人ではありません。ゲルハルトが実務を握り、コンラートは王家の顔として付いてきます。</p>
+<h3 id="d2-盟主国の最強の将-ルチアーノディモンテフェロ">盟主国の最強の将: ルチアーノ・ディ・モンテフェロ</h3>
+<p>モンテフェロは鉄の山の意です。<strong>折れない男の名が、砕かれる場面で効きます。</strong> 王家ではないので家名は国名と別にしました。</p>
+<p>7の大敗北で武器を砕かれ、そこで魔力なしが魔力武器を砕けることが露見します。死ぬのではなく、ただの人になったところを全員に見られます。</p>
+<h3 id="d2-南の司祭王-アズラフアルカディーシュ">南の司祭王: アズラフ・アル・カディーシュ</h3>
+<p>神権政治の頂点で、王家＝魔族なので角があります。重い響きを当てました。イスカンダルは既視感が強いので外しています。</p>
+<p><strong>実権はルシェインが握っていて、12でルシェインに排除されます。</strong> 8の公開の儀式を主宰する人物として、捕囚の章に出ます。</p>
+<h3 id="d2-ヤシマの人物">ヤシマの人物</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>役</th>
+<th>名</th>
+<th>由来と役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帝</td>
+<td><strong>ツグヒコ</strong></td>
+<td>血統より「継ぐ」概念で回る国なので、それを名前に入れました。魔族ではなく、露見の外側に立ちます</td>
+</tr>
+<tr>
+<td>貫通の技法の師</td>
+<td><strong>チハヤ</strong></td>
+<td>速さと貫きの音。女性にすると、大陸の血統主義と対になります</td>
+</tr>
+<tr>
+<td>伝承者</td>
+<td><strong>アヤ</strong></td>
+<td>大陸へ渡って技法を広める役。短く覚えやすい名前を当てました</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-仲間">仲間</h3>
+<p><strong>打算ではなく、主人公とリンデを慕って付いてきます。</strong> 小隊長と部下、護衛と護衛対象という関係が最初からあり、部下たちも彼女の痛みを見てきました。</p>
+<p><strong>全員は付いてきません。</strong> 付いてこなかった者が追手として再登場します。</p>
+<h3 id="d2-痛みの仕様">痛みの仕様</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>痛み</th>
+<th>消耗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>章間の錬成</td>
+<td><strong>アレンが手を握っているので出ない</strong>（2026-08-23 オーナー確認）</td>
+<td><strong>残る。疲れるので回数に限りがある</strong></td>
+</tr>
+<tr>
+<td>戦闘中のMP回復</td>
+<td><strong>軽い痛みを伴う。</strong> 戦闘中は手を握れない</td>
+<td>残る</td>
+</tr>
+</tbody>
+</table></div>
+<p>痛みは能力の行使時にだけ発生します。常時痛んでいるわけではないので、<strong>手を取っただけで痛みが止まる場面は成立しません。</strong> 露見の場面には錬成か能力行使が必要です。</p>
+<p>戦闘中の軽い痛みをプレイヤーが毎マップで見ることで、章間の重い痛みの場面が効きます。</p>
+<p>なお、リンデの錬成をアレンは止められません。彼は横で手を握りながら、それでも彼女が削れていくのを見ることになります。<strong>痛みは消せても消耗は止められません。</strong></p>
+<h2 id="d2-7-国">7. 国</h2>
+<p>名前を見ただけで出身が分かるよう、言語感を国ごとに変えます。<strong>身分で名前の長さも変えます。</strong> 平民は短く素朴、貴族は長く格式ばった形。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>国</th>
+<th>言語感</th>
+<th>国名</th>
+<th>接続辞</th>
+<th>人名の例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>帝国</strong></td>
+<td>ゲルマン風</td>
+<td><strong>ヴァルデンブルク</strong></td>
+<td>フォン</td>
+<td>ディートリヒ、ゲルハルト、アーデルハイト、イングリット</td>
+</tr>
+<tr>
+<td><strong>盟主国</strong></td>
+<td>ラテン風</td>
+<td><strong>アウレリア</strong></td>
+<td>ディ</td>
+<td>アウレリオ、セラフィナ、ルチアーノ、ミレイア</td>
+</tr>
+<tr>
+<td><strong>北の国</strong></td>
+<td>北欧風</td>
+<td><strong>ヨルヴィク</strong></td>
+<td>アフ</td>
+<td>エイリーク、シグルーン、ハラルド、アストリズ</td>
+</tr>
+<tr>
+<td><strong>東の国</strong></td>
+<td>スラヴ風</td>
+<td><strong>ザヴィエラ</strong></td>
+<td>イズ</td>
+<td>ミロスラフ、ヤロスラヴァ、ズドラフコ</td>
+</tr>
+<tr>
+<td><strong>南の国</strong></td>
+<td>造語・異国風</td>
+<td><strong>カディーシュ</strong></td>
+<td>アル</td>
+<td>ザハル、ネフィス、イスカンダル</td>
+</tr>
+<tr>
+<td><strong>和の国</strong></td>
+<td>和風（カタカナ表記）</td>
+<td><strong>ヤシマ</strong></td>
+<td>規則の適用外</td>
+<td>ソウジロウ、ハヤト、シマ／チハヤ、シノ、アヤ</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>国名は6国すべて確定しました</strong>（2026-08-22）。</p>
+<h3 id="d2-国別イメージカラー">国別イメージカラー</h3>
+<p>人物、軍装、旗、紋章は、所属国の色の雰囲気を壊さない範囲で配色します。革、金属、肌、髪などの素材色は補助色として使えます。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>国</th>
+<th>イメージカラー</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帝国</td>
+<td>赤と黒</td>
+</tr>
+<tr>
+<td>盟主国</td>
+<td>青と白</td>
+</tr>
+<tr>
+<td>南の国</td>
+<td>黄色と白</td>
+</tr>
+<tr>
+<td>東の国</td>
+<td>紫</td>
+</tr>
+<tr>
+<td>北の国</td>
+<td>オレンジと茶色</td>
+</tr>
+<tr>
+<td>和の国（ヤシマ）</td>
+<td><strong>白・生成り、桃色から朱赤、儀礼用の鈍い金。濃灰を締め色に使う</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>盟主国アウレリアの紋章は、帝国側のリンデに使った植物紋と分け、<strong>盾の中の直立した剣と左右の短い翼</strong>で統一します（2026-08-24 オーナー決定）。</p>
+<p><strong>王家名＝国名の規則を大陸5国に適用します</strong>（5章を参照）。名乗りは「個人名・接続辞・家名（＝国名）」の三部構成で、接続辞は国ごとの言語感で変えます。<strong>和の国は規則の適用外</strong>です。</p>
+<p><strong>和の国の表記はカタカナで統一します。</strong> 他国名がカタカナなので、漢字だけ浮くのを避けるためです。由来は設定資料の中だけで持ち、本文には出しません（ヤシマ＝八洲、多くの島の意）。</p>
+<p>国名に「ライヒ」を使うと帝国の語が重複するため避けました（ヴァルデンライヒ帝国＝ヴァルデン帝国帝国）。<strong>ヴァルデンブルク</strong>は城塞の語なので、軍拡を国是にしてきた国に合います。<strong>アウレリア</strong>は金の語感で、丘陵と交易の国に当てました。<strong>カディーシュ</strong>は聖なるものを指す語で、神権国家に合います。ネフェリムは堕天使の子を指すため、王家＝魔族という仕掛けが国名で見えてしまうので外しました。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>国</th>
+<th>地理・産業</th>
+<th>政治</th>
+<th>等級の扱い</th>
+<th>抱えている問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帝国</td>
+<td>中央の平野。農業と鉄</td>
+<td>皇帝の専制</td>
+<td><strong>等級がそのまま身分</strong></td>
+<td>ヒロインが逃げ、精鋭の再生産が止まった</td>
+</tr>
+<tr>
+<td>盟主国</td>
+<td>丘陵と河川。交易</td>
+<td>王と貴族議会</td>
+<td>血統重視だが等級は二次的</td>
+<td>単独では帝国に勝てない</td>
+</tr>
+<tr>
+<td>北の国</td>
+<td>寒冷な山岳。鉱山と狩猟</td>
+<td>族長の合議</td>
+<td>等級より実績</td>
+<td>人口が少ない</td>
+</tr>
+<tr>
+<td>東の国</td>
+<td>草原と大河。<strong>魔法が盛ん</strong></td>
+<td>未決</td>
+<td>—</td>
+<td>未決</td>
+</tr>
+<tr>
+<td>南の国</td>
+<td>砂漠とオアシス。交易と信仰</td>
+<td>神権政治</td>
+<td>神の意志として解釈される</td>
+<td>水と食料</td>
+</tr>
+<tr>
+<td><strong>和の国</strong></td>
+<td>海を隔てた島国。稲作と漁業</td>
+<td>帝と豪族</td>
+<td>血統より「継ぐ」概念</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>和の国が物語の終着点です。</strong> 魔界と繋がるゲートがあり、母がそこにいるので、逃げ場として描いておくほど終盤の反転が効きます。</p>
+<h3 id="d2-各国の軍の性格">各国の軍の性格</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>国</th>
+<th>軍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>帝国</strong></td>
+<td><strong>質も数も大陸最強。</strong> 整った正規軍。<strong>最新兵器を持つ</strong>（中身は未決）</td>
+</tr>
+<tr>
+<td><strong>東の国</strong></td>
+<td><strong>魔法が盛ん。主力は魔法騎兵</strong>（高機動＋魔法）</td>
+</tr>
+<tr>
+<td><strong>北の国</strong></td>
+<td><strong>飛行部隊。</strong> 山岳ゆえに発達。乗るのは<strong>在来の獣で、魔物ではない</strong>（和の特別さを保つため）</td>
+</tr>
+<tr>
+<td><strong>盟主国</strong></td>
+<td><strong>精強な騎士団。</strong> 最強の将の武力の裏付け</td>
+</tr>
+<tr>
+<td><strong>南の国</strong></td>
+<td><strong>聖地ゆえ攻められにくい。</strong> 等級の低い者も信仰の力で兵にするため<strong>数が多い</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>盟主国に<strong>最強の将</strong>がいます。</p>
+<p><strong>東の「無銘武器の産地」は廃止しました。</strong> 各国に錬成者が4〜5人いるので無銘武器は各国が自前で作り、「良い無銘武器は高価」は<strong>錬成者の腕の差</strong>として残します。産地を前提にしていた政治体制の設定も空きました。<strong>東の国の性格は、魔法が盛んなこと以外は未決です。</strong></p>
+<p><strong>南が強くなる経路</strong>: 等級の低い者を大量に兵にしているので、数は多いが質は低い軍です。そこへ捕囚中のリンデが大量の武器を強化するので、質の低い兵が最上級の武器を持つ状態になり、数の多さが一気に脅威に変わります。</p>
+<h2 id="d2-8-世界地図">8. 世界地図</h2>
+<p>Inkarnate で作図しています（<code>https://inkarnate.com/maps/edit/21176956</code>）。書き出した画像は <code>デスクトップ\SRPG\01-設計・資料\04-世界地図\SRPG-世界地図（2026-08-22・国名確定）.jpg</code> です。下描き（2026-08-21）は <code>デスクトップ\SRPG\90-過去版\</code> へ移しました。<strong>微調整と清書は後日行います。</strong></p>
+<h3 id="d2-配置">配置</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>国</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ヴァルデンブルク帝国</strong></td>
+<td>大陸の中央。平原の国で、全方向に敵を抱える</td>
+</tr>
+<tr>
+<td><strong>盟主国</strong></td>
+<td>西</td>
+</tr>
+<tr>
+<td><strong>北の国</strong></td>
+<td>北。全域が雪原</td>
+</tr>
+<tr>
+<td><strong>東の国</strong></td>
+<td>東</td>
+</tr>
+<tr>
+<td><strong>南の国</strong></td>
+<td>南。南半分が砂漠</td>
+</tr>
+<tr>
+<td><strong>和の国</strong></td>
+<td><strong>南西の端の島。</strong> 大陸との間は地図の横幅の2割ほどの海</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>帝国の首都はやや南寄り</strong>にあります。</p>
+<h3 id="d2-地形">地形</h3>
+<ul>
+<li><strong>北の国と帝国の国境に山脈が走ります。</strong> 北が山岳国家で飛行部隊が発達した理由と、越えにくい国境が同時に立ちます</li>
+<li><strong>帝国の西にも南北の山脈があります。</strong> 盟主国との国境沿いで、中央から西へ抜ける道を塞ぎます</li>
+<li><strong>帝国の内部は平原が主です。</strong> 中央から南東に山が点在しますが、大軍が展開できる前提は保たれます</li>
+<li>川は3本。北の山脈から出て、盟主国・帝国・東の国をそれぞれ抜けて海へ落ちます</li>
+<li>森は盟主国と南の国。帝国と東の国は草地です</li>
+</ul>
+<h3 id="d2-西と南から出られない理由">西と南から出られない理由</h3>
+<p><strong>地形ではなく、帝国の関所と警備です。</strong> 西と南の国境に関所が並んでいます。山脈は補助で、主な理由は帝国の統制です。</p>
+<p><strong>南へ逃げなかった理由は砂漠でも説明が付きます。</strong> 戦闘力の低いリンデを連れて砂漠は渡れません。</p>
+<h3 id="d2-逃走ルート">逃走ルート</h3>
+<p><strong>帝国中央 → 東の国（国境沿い） → 北の国（山脈の北側） → 帝国北部の平原 → 盟主国</strong></p>
+<p>東の国にも北の国にも深くは入りません。国境沿いの浅いところだけを通ります。</p>
+<p><strong>峠は3か所あります。</strong> 東の峠（東の国と帝国の境の北）、中央の峠（帝国北部へ降りる）、北西の峠です。3つとも狭いので、帝国が全部を塞げないという理屈は立ちます。<strong>ただし中央の峠は帝国が真っ先に押さえる場所なので、抜けられた理由は物語側で要ります</strong>（未決）。</p>
+<p><strong>帝国北部の平原が撤退戦の舞台です。</strong> 11章の序盤の設計を参照。</p>
+<h3 id="d2-和への航路">和への航路</h3>
+<p><strong>港は盟主国の南西岸です。</strong> 南の国の西岸も海に面していますが、物語の14でルシェインの国になっているので、実際には盟主国の海岸から出る形になります。</p>
+<h3 id="d2-未決">未決</h3>
+<ul>
+<li>大陸の外側に何があるか。東の海の向こうは空いています</li>
+<li>各都市の名前</li>
+</ul>
+<h2 id="d2-9-物語の骨格">9. 物語の骨格</h2>
+<ul>
+<li>主人公は帝国の小隊長。ヒロインは皇帝の娘</li>
+<li><strong>ヒロインが痛みに耐えかねて帝国から逃げ、主人公は祖国か彼女かで彼女を選んだ</strong></li>
+<li>帝国は取り戻そうとし、他国は得ようとする。<strong>三つ巴以上の構図</strong></li>
+<li>敵はまず自分の国です。追ってくるのは昨日までの同僚</li>
+<li><strong>敵側にも正義があります。</strong> 帝国は彼女を失えば覇権を失い、周辺国に攻められます</li>
+</ul>
+<h3 id="d2-露見の順序が章立ての骨になります">露見の順序が章立ての骨になります</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>段階</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>序盤〜中盤</td>
+<td>逃亡。彼女は神の血を引く皇女として扱われている</td>
+</tr>
+<tr>
+<td>中盤</td>
+<td>最強の将が武器を砕かれ、<strong>魔力なしが魔力武器を砕けることが露見する</strong>（帝国は先に知っていて、ヌル隊を用意していた。5章を参照）</td>
+</tr>
+<tr>
+<td>終盤</td>
+<td><strong>ルシェインが記録を使って世界に暴く。主人公たちも世界と同時に知る</strong>（10章の12〜13）</td>
+</tr>
+<tr>
+<td>最終盤</td>
+<td><strong>和の国で母から詳細を聞く。</strong> 千年前の真実と、二人自身の血（10章の18）</td>
+</tr>
+<tr>
+<td>決着</td>
+<td><strong>求心力で誤解を解く。</strong> 証拠はなく、救世主が言うから通る</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>当初は「主人公たちがまず知り、いずれ世界が知る」としていましたが、和の国を終盤に移したので先に知る経路がなくなりました。</strong> 世界と一緒に受け取る形に変えています。傍観者として通してきた彼らには合っています。</p>
+<p><strong>「ヒロインか世界か」が本当の重さを持ちます。</strong> 帝国の覇権は統一された軍を作ることであり、初代の計画に沿っていました。彼女は軍の質を決める要でした。<strong>彼女が逃げたことで計画が狂います。</strong></p>
+<p>主人公の選択は、世界を守る軍に穴を空ける行為でもありました。終盤でそれを突きつけられ、そこから別の道を見つけるのがハッピーエンドへの出口です。</p>
+<p><strong>ヒロインを守った選択が、結果的に世界を救う</strong>形に着地させます。彼女の力は母から受け継いだもので、最終盤で人類の切り札になります。</p>
+<h3 id="d2-決めてある場面">決めてある場面</h3>
+<ul>
+<li><strong>味方国の最強の将が武器を砕かれ、周りが絶望する場面。</strong> 死んだからではなく、彼がただの人になったところを全員が見たから折れる。砕くのは<strong>帝国のヌル隊の手</strong>で、帝国が意図して用意した舞台（5章を参照）</li>
+<li><strong>昨日まで殺し合っていた相手と肩を並べる場面</strong>（最終盤の共闘）</li>
+</ul>
+<h2 id="d2-10-全体の筋">10. 全体の筋</h2>
+<p><strong>章配置と章数は未決です。</strong> 28のブロックに割ってあります。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>出来事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>帝国でリンデが酷使される</td>
+</tr>
+<tr>
+<td>2</td>
+<td>帝国から逃げる</td>
+</tr>
+<tr>
+<td>3</td>
+<td>盟主国が保護する。安堵</td>
+</tr>
+<tr>
+<td>4</td>
+<td>帝国が攻めてくる</td>
+</tr>
+<tr>
+<td>5</td>
+<td>拮抗</td>
+</tr>
+<tr>
+<td>6</td>
+<td>帝国と南の国が同盟を結ぶ</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>大敗北。</strong> 南がリンデを捕獲。最強の将が武器を砕かれて失墜</td>
+</tr>
+<tr>
+<td>8</td>
+<td>南での公開の儀式と取引。<strong>数ヶ月の捕囚</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>帝国と南の戦争が始まる。混乱に乗じて脱出。<strong>リンデが主人公を選ぶ</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td>盟主国の残兵のもとへ逃げる。<strong>ルシェインとの決着。</strong> 重傷を負わせて退かせる</td>
+</tr>
+<tr>
+<td>11</td>
+<td>盟主国の精鋭と共に北と東へ。<strong>3カ国＋主人公で帝国と戦い、勝利</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td>ルシェインが教会本部に戻り、司祭王を排除して掌握する</td>
+</tr>
+<tr>
+<td>13</td>
+<td>記録を使い、<strong>王族とリンデを神を騙る偽物として広める。</strong> 数週間で大陸に行き渡る</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>盟主国の精鋭が離れる。</strong> 部隊が孤立し、和の国へ逃れる</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>同時期に軍勢が現れる。</strong> バリアが貫けず手も足も出ない</td>
+</tr>
+<tr>
+<td>16</td>
+<td>和で<strong>貫通の技法を修行する</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td>その間に大陸で<strong>各国が滅ぶ。王族は壊滅。</strong> 南も飲まれ、ルシェインも消える</td>
+</tr>
+<tr>
+<td>18</td>
+<td>母と再会。<strong>千年前の真実を長く聞く。</strong> リンデとアレンが自分の血を知る</td>
+</tr>
+<tr>
+<td>19</td>
+<td>母が限界を迎え、無惨に殺される。<strong>ゲートが解放され、王が出現する</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>王には技法が効かない。</strong> 和が抑えている間に大陸へ戻る</td>
+</tr>
+<tr>
+<td>21</td>
+<td>和は飲まれ、<strong>魔界の一部と化す</strong></td>
+</tr>
+<tr>
+<td>22</td>
+<td>大陸で<strong>軍勢の兵を倒す。救世主として崇められる</strong></td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>求心力を使って魔族の誤解を解く。</strong> リンデと兄が受け入れられる</td>
+</tr>
+<tr>
+<td>24</td>
+<td>伝承者が技法を広める。<strong>各国の残存軍が再集結する</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td>魔界化した和へ進軍。<strong>リンデを守りながらゲートへ</strong></td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>リンデがゲートを閉じる。</strong> 王が魔界から切り離されて弱る</td>
+</tr>
+<tr>
+<td>27</td>
+<td><strong>軍勢の王を討つ。</strong> 配下が全て消える</td>
+</tr>
+<tr>
+<td>28</td>
+<td>終わり</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-この筋の芯">この筋の芯</h3>
+<ul>
+<li><strong>千年の計画が、備えていた相手に当たる前に人間の手で壊れます。</strong> 帝国の誤読で総力戦、ルシェインの私怨で統治崩壊、そこへ軍勢</li>
+<li><strong>民衆は一貫して強い者を崇めます。</strong> 王族＝神 → ルシェイン＝神の代理 → 主人公たち＝救世主。毎回心から信じ、毎回乗り換えます</li>
+<li><strong>主人公たちはそれを自覚しています。</strong> 語る内容は本当なのに、通るのは自分たちが強いからだと分かっている</li>
+<li><strong>代償はもう払い終えています。</strong> 曲線が「絶望・抵抗・突破・代償」ではなく、代償が先に来て突破が最後になります</li>
+<li><strong>リンデの痛みが最後に回収されます。</strong> 二つの血の衝突だけが、ゲートを閉じられる唯一の条件でした</li>
+</ul>
+<h3 id="d2-盟主国の保護37">盟主国の保護（3〜7）</h3>
+<p>帝国では父に使われ、南では司祭王とルシェインに使われます。<strong>盟主国が、誰も彼女を使わない最初の場所です。</strong> 二人が休める区間で、2章の目指す体験にある「安堵」がここにあたります。7の大敗北で失われます。<strong>安全な場所を得てから失うほうが、逃げ続けるよりも痛みます。</strong></p>
+<p><strong>将が砕かれる場面が二重になります。</strong> 魔力なしが魔力武器を砕けると露見する場面に、主人公たちの居場所が消えることが重なります。一つの戦場で、世界と個人が同時に崩れます。副官が味方に加わる流れもここに乗ります。</p>
+<h3 id="d2-南での捕縛と儀式8">南での捕縛と儀式（8）</h3>
+<p>順序は捕縛、公開の儀式、取引です。</p>
+<p><strong>捕縛</strong>は盟主国での大敗北の結果で、街で探し当てられたのではありません。</p>
+<p><strong>公開の儀式</strong>: 南では錬成者が神の血として崇拝の対象なので、捕らえた皇女に錬成させることは隠れた作業ではなく祭礼になります。アレンは縛られたまま、手の届かない距離で見せられています。彼女が痛みに崩れ、ルシェインが触れて止める。<strong>神が自分を通して癒したという解釈が、その場の全員の前で確定します。</strong> アレンは手を握れる立場から降ろされ、リンデは主人公以外でも止まると分かってしまいます。誰にも言えません。</p>
+<p><strong>取引</strong>: リンデが錬成を拒むので、<strong>アレンの命と引き換えに錬成させます。</strong> 彼女は錬成するたびに彼のために痛みを負い、その痛みを消すのはルシェインです。<strong>彼が自分を殺せと言う場面が組めます。彼女は拒みます。</strong></p>
+<p><strong>数ヶ月の空白が残すもの</strong>: 彼女が強化した武器を持つ南の軍が完成します。同時に主人公たちの側は数ヶ月まったく強化ができていないので、<strong>戦力差が構造として開きます。</strong> ゲーム上も敵の武器が一段強い状態で表現できます。消耗の顔グラ差分もここで大きく動かせます。</p>
+<p><strong>帝国が動く意味</strong>: 中央の平野で全方向に敵を抱える国が一方向に踏み出せば背後を取られます。それでも動くのは、<strong>上澄みがなければ統一の条件が戻らないから</strong>です。娘のためではありません。そしてその混乱の中で二人が逃げるので、<strong>皇帝は娘を二度失います。</strong></p>
+<h3 id="d2-露見1213">露見（12〜13）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>時期</td>
+<td><strong>帝国が倒れた直後。軍勢が現れる前</strong></td>
+</tr>
+<tr>
+<td>暴く者</td>
+<td><strong>ルシェイン。</strong> 教会本部を掌握し、記録を使う</td>
+</tr>
+<tr>
+<td>内容</td>
+<td><strong>王族とリンデを、神を騙る偽物として名指す</strong></td>
+</tr>
+<tr>
+<td>期間</td>
+<td><strong>数週間で大陸に行き渡る</strong></td>
+</tr>
+<tr>
+<td>主人公たちが知る時期</td>
+<td><strong>世界と同時</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>運ぶのは事実ではなく解釈です。</strong> 王族に角があることは千年前から全員が知っています。ルシェインが暴くのはその角の意味だけで、神の徴ではなく魔物の徴だという読み替えです。物証を運ぶ必要がなく、受け取った側は自分の目で確かめられます。伝達路は南の教会本部の神殿網で、説教は日常的に行われているので数週間で行き渡ります。</p>
+<p><strong>否定ではなく差し替えです。</strong> 彼は王族を否定するだけでなく、自分を神の唯一の血を引く代理として立てます。人々は信じるものを失うのではなく、乗り換えるだけで済みます。</p>
+<p><strong>なぜ信じられるか</strong>: この時点で帝国は倒れ、大陸は総力戦で焼けています。人々は苦難の理由を求めている状態です。王族の側には反論の材料がありません。記録は失われていて、彼らも自分たちを神の血だと信じてきました。<strong>ルシェインは記録を持ち、王族は何も持たない。主張の強さが逆転しています。</strong></p>
+<p><strong>動機はリンデの行き場を奪うことです。</strong> 世界中から拒絶された彼女に残る行き場は、彼のところだけになります。私怨で大陸中の権威を巻き添えにする形で、<strong>しかも彼自身も17で飲まれるので、自分がやったことの結果を見ません。</strong></p>
+<h3 id="d2-孤立と和の国1421">孤立と和の国（14〜21）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>軍勢の特性</td>
+<td><strong>バリアを持ち、通常の攻撃が通らない</strong></td>
+</tr>
+<tr>
+<td>対抗手段</td>
+<td>和の国が持つ<strong>貫通の技法</strong></td>
+</tr>
+<tr>
+<td>習得の条件</td>
+<td><strong>魔力が必要。</strong> 魔力なしには使えない</td>
+</tr>
+<tr>
+<td>技法の由来</td>
+<td>ゲートが近いため、<strong>千年のあいだ稀に漏れ出た軍勢の兵と戦って編み出した</strong></td>
+</tr>
+<tr>
+<td>技法の限界</td>
+<td><strong>軍勢の兵には効くが、王には効かない</strong></td>
+</tr>
+<tr>
+<td>和の帝</td>
+<td><strong>魔族ではない。露見の外側に立つ</strong></td>
+</tr>
+<tr>
+<td>和の結末</td>
+<td><strong>飲まれて滅びる。人もほとんど残らない</strong></td>
+</tr>
+<tr>
+<td>伝承者</td>
+<td><strong>少数が大陸へ逃れ、残存軍に技法を広める</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>暴露の後、盟主国の精鋭が離れ、<strong>部隊は20人程度だけになります。</strong> 軍勢が来ても誰も助けません。<strong>和は露見の外側に立つので、大陸で最も憎まれた彼らを受け入れられる唯一の場所になります。</strong></p>
+<p><strong>二段階の鍵</strong>: 技法は軍勢の兵には通りますが、王には効きません。ここで一度手詰まりになり、ゲートを閉じて王を魔界から切り離すことで初めて通るようになります。<strong>兵に対する鍵と王に対する鍵が別で、後者はリンデにしか回せません。</strong></p>
+<p><strong>和が母の役目を引き継ぎます。</strong> 母が20年抑えたものを、今度は国が抑えます。その間に主人公たちは大陸へ戻り、和は飲まれて魔界の一部と化します。千年ゲートを守ってきた国が、最後に時間を稼いで消えます。</p>
+<p><strong>経験の差が逆転を生みます。</strong> 大陸は千年かけて血統で軍を作りましたが、軍勢と戦った経験がありません。和は少数ながら実戦を積み続けてきました。血ではなく技を継いできた国です。</p>
+<p><strong>ゲーム上の効き方</strong>: 軍勢はダメージが通らない敵として出せます。習得前は何をしても削れず、習得して初めて戦えます。絶望から抵抗への転換を、そのまま数値で表現できます。</p>
+<h3 id="d2-母の死と王の出現1821">母の死と王の出現（18〜21）</h3>
+<p>ここで全部が出ます。千年前に魔族が逃げてきた理由と誤読、神々の出撃、そして二人自身の血です。<strong>話し終えた直後に王が出現して殺されるので、受け取った直後に失います。</strong> リンデは20年ぶんの動機を抱えて会いに行き、着いた先で再会と喪失を同時に受け取ります。<strong>絶望と喪失感の最も深い底がここです。</strong></p>
+<p>各国は王族ごと滅びます。錬成者は<strong>リンデと兄の二人だけ</strong>になり、兄の錬成は弱いので実質はリンデ一人です。<strong>無銘武器の補充がほぼ止まるので、最終決戦の装備は大陸が壊滅する前に整えた分が全部になります。</strong> MP管理がゲームの中心という方針が、ここで最も強く働きます。</p>
+<p>盟主国の優しい王もここで死にます。露見で憎まれた直後に滅ぶので、救いがありません。</p>
+<h3 id="d2-救世主と誤解を解く段2224">救世主と誤解を解く段（22〜24）</h3>
+<p>軍勢が来た時点で、技法を持っているのは和で学んだ主人公たちと伝承者だけです。大陸の軍は何をしても削れません。<strong>人々は仕方なく受け入れるのではなく、救世主として崇めます。</strong> そしてその救世主が語るから、魔族についての話も真実として通ります。</p>
+<p><strong>数ヶ月前にリンデを偽物と罵った同じ人々が、今度は彼女を崇めます。</strong> 信念があって変わったのではなく、崇める対象が入れ替わっただけです。</p>
+<p><strong>求心力で通すことの苦さ</strong>: 母は死に、記録もなく、真実を聞いたのは主人公たちだけです。証拠がありません。ルシェインのときは教会の頂点が言うから信じ、今度は救世主が言うから信じます。<strong>彼らはそれを自覚しています。</strong> ルシェインがやったことと同じ構造で世界を動かしていると知りながら続けます。</p>
+<p><strong>二人の温度差</strong>: アレンは苦さを覚え、リンデは<strong>割り切って受け入れます。役目が果たせればそれでよい</strong>という態度です。10年以上ずっと道具として扱われてきた彼女が、今度は自分の意志で自分を使います。成長とも諦めとも読める形です。</p>
+<h3 id="d2-終盤の決着2528">終盤の決着（25〜28）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真のラスボス</td>
+<td><strong>軍勢の王。</strong> 群体を精神で統べる存在</td>
+</tr>
+<tr>
+<td>王の目的</td>
+<td><strong>世界そのものを喰う</strong></td>
+</tr>
+<tr>
+<td>倒したとき</td>
+<td><strong>配下が全て消える</strong></td>
+</tr>
+<tr>
+<td>対話</td>
+<td><strong>一方的に語るだけ。交渉は成立しない</strong></td>
+</tr>
+<tr>
+<td>順序</td>
+<td><strong>先にゲートを閉じ、弱らせてから討つ</strong></td>
+</tr>
+<tr>
+<td>舞台</td>
+<td><strong>魔界の一部と化した和の国</strong></td>
+</tr>
+<tr>
+<td>集結の規模</td>
+<td><strong>国単位の残存軍がいくつか。</strong> 王のいない軍が、王のいる軍勢に当たる</td>
+</tr>
+<tr>
+<td>代償</td>
+<td><strong>もう払い終えている。最後に取られるものはない</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>順序が逆であることの意味</strong>: リンデが閉じなければ王を討てません。彼女は戦闘力が低く、章間の錬成で消耗しています。<strong>部隊の仕事が「敵を倒す」ではなく「彼女を届ける」に変わります。</strong> 主人公が最初から続けてきた役割が、最後の戦いでもそのまま続きます。閉じた後は逆転し、彼女の仕事が終わって部隊が討つ番になります。護衛と進軍の複合マップになります。</p>
+<p><strong>リンデが閉じられる理由</strong>: 母は神で、抑えることしかできませんでした。リンデは神と魔族のハーフです。ゲートは魔界へ繋がっているので、<strong>魔族の血があるから向こう側に干渉できます。</strong> 二つの血がぶつかるから錬成のたびに耐えがたい痛みを負い、戦闘力も低く、10年以上それに苦しみました。<strong>その衝突だけが、世界を閉じられる唯一の条件でした。</strong></p>
+<p><strong>魔族を差し出す取引は成立しません。</strong> 目的が世界を喰うことなので、王家が魔族かどうかは関係ありません。露見で王族が憎まれた後でも、差し出して助かる道がありません。</p>
+<p><strong>千年前の出来事が確定します。</strong> 魔界を喰われたから魔族は逃げてきました。大陸で起きていることが二度目だと分かります。<strong>魔族が千年かけて備えたのは、自分たちが一度負けたからです。</strong></p>
+<p><strong>結末</strong>: 失ったものが返らないまま生き延びる形になります。リンデは生きていて力も残り、アレンもいます。ただし母は死に、大陸は焼け、19年は戻りません。安堵はありますが、取り戻しはありません。</p>
+<h2 id="d2-11-序盤の設計">11. 序盤の設計</h2>
+<p>基本を教えてから、例外を一つずつ足します。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>区間</th>
+<th>相手</th>
+<th>教えるもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帝国脱出</td>
+<td>帝国の正規軍</td>
+<td><strong>三すくみと地形</strong></td>
+</tr>
+<tr>
+<td>東の草原</td>
+<td><strong>魔法騎兵</strong></td>
+<td>三すくみの外側。高機動と包囲。MPの消耗</td>
+</tr>
+<tr>
+<td>北の山岳</td>
+<td><strong>北の飛行部隊＋追いついた追撃隊</strong></td>
+<td>地形の利用。弓の価値</td>
+</tr>
+<tr>
+<td>帝国北部の平原</td>
+<td>帝国の大軍</td>
+<td><strong>それまでの全部。大軍に囲まれる撤退戦</strong></td>
+</tr>
+<tr>
+<td>盟主国</td>
+<td>なし</td>
+<td>到達と安堵</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-帝国戦が教科書になる">帝国戦が教科書になる</h3>
+<p>昨日までの同僚が相手なので、敵は整った正規軍です。剣槍斧が揃っていて隊列を組んで前進してきます。平原の国なので地形も素直です。<strong>三すくみと地形の教科書として理想的です。</strong></p>
+<h3 id="d2-東で三すくみの外へ出る">東で三すくみの外へ出る</h3>
+<p>魔法は物理の相性の外にあります。遠距離から削られるので、待ち構える戦い方が通じません。草原は開けているので逃げ場がなく、少人数だと囲まれます。</p>
+<p><strong>高機動の敵はリンデを狙えます。</strong> 彼女は戦闘力が低いので、護衛の緊張が序盤から出ます。最終盤がゲートまで彼女を届ける護衛戦なので、<strong>序盤と終盤が同じ形で対応します。</strong></p>
+<p>魔法騎兵は速く動いて撃つぶんMPの消耗も早くなります。<strong>粘れば弱る敵</strong>として出せるので、プレイヤー自身のMP管理を教える裏返しになります。</p>
+<h3 id="d2-北で地形を味方にする">北で地形を味方にする</h3>
+<p>山岳なので騎馬が入れません。<strong>東で散々囲まれた後に、囲まれない地形に入ります。</strong> 隘路で受ける、高所を取る、少数で守る。</p>
+<p>飛行部隊が相手なので、それまで地味だった<strong>弓の価値がここで立ちます。</strong> 味方の飛行ユニットが加入する場所としても向いています。</p>
+<p><strong>北の三つ巴が終盤に効きます。</strong> 追撃隊が北の領内まで入ってくるので、北から見れば領土侵犯です。序盤のこの一マップが、10章の筋で北が帝国と戦う理由になります。</p>
+<h3 id="d2-総決算は帝国北部の平原での撤退戦">総決算は帝国北部の平原での撤退戦</h3>
+<p>北の国から中央の峠を降りると帝国北部の平原に出ます。<strong>帝国領は平原なので地形の助けがありません。</strong> 相手は正規軍で、補給も地の利も向こうにあります。三すくみ、機動力への対処、地形の使い方、MPの管理。<strong>それまでに教えたもの全部を使わないと抜けられない形にします。</strong></p>
+<p>12章の「大軍戦は章の節目に置く」という方針どおり、<strong>ここが最初の大軍戦</strong>になります。</p>
+<p><strong>撤退戦なので、勝利条件は撃破ではなく到達か生存です。</strong> 追撃隊の指揮官は倒せません。逃げ切っただけです。彼は後で再登場でき、帝国が倒れる10章の筋まで引っ張れます。</p>
+<h3 id="d2-仲間の加入">仲間の加入</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>場所</th>
+<th>加入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帝国</td>
+<td>初期小隊（付いてきた者）</td>
+</tr>
+<tr>
+<td>東の草原</td>
+<td><strong>騎馬使い。</strong> 敵が寝返るのではなく、草原で別の人物を拾う</td>
+</tr>
+<tr>
+<td>北の山岳</td>
+<td>飛行ユニット</td>
+</tr>
+<tr>
+<td>帝国北部の撤退戦・盟主国</td>
+<td>未決</td>
+</tr>
+</tbody>
+</table></div>
+<p>東で騎馬を仲間にする理由は、<strong>さんざん囲まれた敵の機動力がそのまま自分の手に入る</strong>からです。序盤で最も苦しめられたものが味方になる感覚が、加入の演出として効きます。<strong>敵が寝返る形は採りません。</strong></p>
+<p>6章の「仲間は打算ではなく主人公とリンデを慕って付いてくる」という原則は、序盤の加入にも適用します。</p>
+<h2 id="d2-12-ゲームシステム">12. ゲームシステム</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ユニットロスト</td>
+<td><strong>負傷離脱</strong>（死んでも次のマップで復帰）。<strong>世界設定では説明しない</strong>。ゲームの都合として割り切る</td>
+</tr>
+<tr>
+<td>部隊規模</td>
+<td>操作キャラ<strong>総勢30人、出撃枠18〜20人</strong>（2026-08-23 再変更。同日の「総勢18〜20人・全員出撃」から戻した。ボリュームを Heartium 同等以上にするため）</td>
+</tr>
+<tr>
+<td>通常マップ</td>
+<td><strong>敵30〜45体</strong>（2026-08-23 変更。旧「15〜25体」。出撃18〜20人に合わせて増やす）</td>
+</tr>
+<tr>
+<td>大軍戦</td>
+<td>章の節目に置く。同盟軍20〜30体、敵40〜60体</td>
+</tr>
+<tr>
+<td>クラス</td>
+<td><strong>FE型</strong>（固定クラス＋上級職へのクラスチェンジ）</td>
+</tr>
+<tr>
+<td>三すくみ</td>
+<td>あり。<strong>Heartium 準拠</strong>（攻撃+2 / 命中回避+20 / 会心率+2 / 会心回避-4）。効きは Heartium 並みに大きく</td>
+</tr>
+<tr>
+<td>MPの回復</td>
+<td><strong>休息とヒロインのみ</strong>。アイテムでは回復しない</td>
+</tr>
+<tr>
+<td>追撃</td>
+<td><strong>スキル持ちのみ</strong>（2026-08-23 決定）。攻撃速度差での2回攻撃はなし。速さは回避と会心に効かせる</td>
+</tr>
+<tr>
+<td>成長</td>
+<td><strong>固定成長</strong>（2026-08-23 決定）。レベルごとに伸びる値が決まっていて、リセット繰り返しによる吟味が無意味になる</td>
+</tr>
+<tr>
+<td>スキル発動</td>
+<td><strong>任意発動を基本</strong>（2026-08-23 決定）。プレイヤーが使うタイミングを選ぶ</td>
+</tr>
+<tr>
+<td>セーブ</td>
+<td><strong>いつでも可</strong>（2026-08-23 決定）</td>
+</tr>
+<tr>
+<td>増援</td>
+<td><strong>使う。まとめて出し、出たターンは行動させない</strong>（2026-08-23 オーナー指示）。1回8〜15体。細切れに出すとメリハリが薄く、絶望感も出ない。Heartium は増援を1.4%しか使わないが、本作は絶望感を作るために使う</td>
+</tr>
+<tr>
+<td>武器熟練度</td>
+<td><strong>採用しない</strong>（2026-08-23 決定）。武器が錬成で個人に固定される設定と噛み合わない</td>
+</tr>
+<tr>
+<td>経験値</td>
+<td><strong>倒したキャラに多く与える</strong>／<strong>戦闘以外でも取らせる</strong>／<strong>下限レベルを入れる</strong>（2026-08-23 決定）</td>
+</tr>
+<tr>
+<td>スキル習得</td>
+<td><strong>3層で組む</strong>（2026-08-24 決定）。クラススキルと個人スキルは常に効き、習得スキルだけ枠制。入手は章クリアの報酬・マップ内の配置・レベルの3経路すべて</td>
+</tr>
+<tr>
+<td>錬成の代償</td>
+<td><strong>戦闘中にリンデが味方のMPを回復すると、彼女のHP上限が削れる</strong>（2026-08-23 決定）。削れた上限は章の終わりに戻る。<strong>アレンと隣接した状態で供魔すればHP上限は削れず、デバフだけがかかる</strong>（2026-08-24 追加）。<strong>章の合間の強化錬成に痛みは伴わないが、疲れるので1章あたりの回数に上限を置く</strong>（回数は未決）</td>
+</tr>
+<tr>
+<td>MP切れ</td>
+<td><strong>魔力武器がその場で無銘扱いになる</strong>（2026-08-23 決定）。武器は失わず、<strong>MPが戻れば魔力武器に復帰する</strong></td>
+</tr>
+<tr>
+<td>ダメージ軽減と貫通</td>
+<td><strong>パラメータに足さず、スキルで持たせる</strong>（2026-08-24 決定）。盾系スキルで％軽減、貫通系スキルで守備を無視する。詳細は下の節</td>
+</tr>
+<tr>
+<td>隊長制度</td>
+<td><strong>敵を小隊（4〜8体）と中隊（12〜20体）に分け、隊長を置く</strong>（2026-08-23 決定）。小隊長を倒すと配下の命中と回避が下がり、中隊長を倒すと撤退するか大きく能力が下がる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d2-命中と会心は乱数を残す2026-08-24-再決定">命中と会心は乱数を残す（2026-08-24 再決定）</h3>
+<p><strong>同日中に一度「乱数を一切使わない」で決めたあと、その日のうちに覆しました。</strong> 経緯を残します。</p>
+<p>一度は命中と会心の乱数を消し、回避値をダメージ軽減率へ読み替える形（案F）まで詰めました。SRPG Studio の標準スクリプトを読んで、次の4つの式を確認したうえでの設計です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>標準の式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命中</td>
+<td>武器の命中率 ＋ 技×3</td>
+</tr>
+<tr>
+<td>回避</td>
+<td>速さ×2 ＋ 地形の回避率</td>
+</tr>
+<tr>
+<td>会心率</td>
+<td>技 ＋ 武器の必殺率</td>
+</tr>
+<tr>
+<td>会心回避</td>
+<td>幸運</td>
+</tr>
+</tbody>
+</table></div>
+<p>覆した理由は2つあります。</p>
+<ol type="1">
+<li><strong>Heartium を土台にする方針とぶつかりました。</strong> 乱数を消すと、三すくみ4項目のうち3項目（命中回避+20 / 会心率+2 / 会心回避-4）が使えず、スキル128個のうち確率発動のものも使えません。技と幸運が死ぬので、パラメータの設計からやり直しになります。土台にすると言いながら柱を抜くことになります</li>
+<li><strong>会心の気持ちよさは確定計算では作れません。</strong> 食らえばストレスですが、当てたときの快感はそれを上回ります。どこでもセーブがあるので、頻発させなければ理不尽にはなりません</li>
+</ol>
+<p>決めた形は次のとおりです。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命中</td>
+<td>乱数あり。標準どおり（武器の命中率＋技×3）</td>
+</tr>
+<tr>
+<td>会心</td>
+<td><strong>あり。ただし敵の武器は必殺率0を基本にする</strong>（味方だけが会心を出す）</td>
+</tr>
+<tr>
+<td>会心の倍率</td>
+<td>仮で3倍。実装して触ってから決める</td>
+</tr>
+<tr>
+<td>回避</td>
+<td>標準どおり（速さ×2＋地形の回避率）</td>
+</tr>
+<tr>
+<td>技</td>
+<td>標準どおり（命中と会心率）</td>
+</tr>
+<tr>
+<td>幸運</td>
+<td>標準どおり（会心回避）</td>
+</tr>
+<tr>
+<td>成長</td>
+<td><strong>固定成長のまま</strong>（2026-08-23 決定を維持。リセット吟味を無意味にする理由は会心とは別）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>敵の会心だけ押さえるのが要点です。</strong> 当てたときの快感は残しつつ、食らうストレスを減らせます。</p>
+<p>この日に決めて破棄したもの（軽減率への読み替え／技を貫通に回す案／幸運の廃止／重装の軽減率下限）は採用しません。ただし<strong>同日に決めた次の項目は生きています</strong>。</p>
+<ul>
+<li>リスクの源を位置取りと資源の枯渇と時間に置く</li>
+<li>ギミックは4系統すべてから作る（地形と天候／勝敗条件の変化／敵側の特殊行動／味方側の制約）</li>
+<li>パラメータは地味に置き、キャラの尖りはスキルで作る</li>
+<li>スキルは3層（クラス／個人／習得）で、習得だけ枠制</li>
+<li>スキルは「効果＋代償」を基本形にする</li>
+</ul>
+<h3 id="d2-硬さと貫通はスキルで作る2026-08-24-決定">硬さと貫通はスキルで作る（2026-08-24 決定）</h3>
+<p>守備だけだと重装が大技にもろくなります。引く量が決まっているので、相手が強くなるほど効きが落ちるためです。</p>
+<pre><code>              雑魚(攻15)  標準(攻25)  大技(攻40)
+重装 守備15      1            10          25
+剣士 守備6       9            19          34</code></pre>
+<p>雑魚には32発耐える重装が、大技だと1.3発しか持ちません。ここを埋めるために、％で減らす仕組みを足します。</p>
+<p><strong>ただしパラメータには足しません。</strong> 速さから軽減率を作ると、速さが「当たらない」と「減る」の両方に効いて二重になります。技から貫通を作ると、技が命中と会心と貫通の3つを掛け持ちして万能パラメータになります。</p>
+<p><strong>代わりにスキルとして持たせます。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>系統</th>
+<th>スキルの例</th>
+<th>効果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>盾系</td>
+<td>盾壱 / 盾弐 / 盾参</td>
+<td>物理ダメージを20% / 33% / 50%軽減</td>
+</tr>
+<tr>
+<td>貫通系</td>
+<td>鎧通 / 暗殺 / 月光</td>
+<td>相手の守備を50% / 70% / 100%無視</td>
+</tr>
+</tbody>
+</table></div>
+<p>どちらも Heartium に実在するスキルです。久遠にも同じ系統があります（徹甲25% / 貫通50% / 根源破壊100%）。</p>
+<p>この形なら<strong>ステータスの欄が1つも増えません</strong>。プレイヤーが覚えるのは「このキャラは盾を持っている」「この武器は鎧を抜く」の2つだけです。</p>
+<p>盾参を持たせた重装は、大技を2.6発まで耐えます。ただし鎧通しの敵に殴られると被害がほぼ倍になるので、壁として万能にはなりません。<strong>敵の編成を見て誰を前に出すかを決める判断が、毎マップ生まれます。</strong></p>
+<p><strong>重装の軽減率下限は要りません。</strong> 重装クラスに盾スキルを最初から持たせれば同じことになります。</p>
+<p>3層のうち、盾系は<strong>クラススキル</strong>（重装クラス全員が持つ）、貫通系は<strong>武器の特性か個人スキル</strong>として配ります。</p>
+<h3 id="d2-数値の水準は-heartium-の25倍2026-08-25-決定">数値の水準は Heartium の2.5倍（2026-08-25 決定）</h3>
+<p>参考2作の数値を SRPG Studio の画面から実測したうえで決めました。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Heartium</th>
+<th>久遠の彼方</th>
+<th>うち</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lv上限</td>
+<td>40</td>
+<td>100</td>
+<td><strong>40</strong></td>
+</tr>
+<tr>
+<td>初期HP</td>
+<td>18〜25</td>
+<td>157</td>
+<td><strong>40</strong></td>
+</tr>
+<tr>
+<td>HP上限</td>
+<td>43〜62</td>
+<td>750</td>
+<td><strong>110〜155</strong></td>
+</tr>
+<tr>
+<td>標準ダメージ</td>
+<td>10前後</td>
+<td>87前後</td>
+<td><strong>25前後</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Heartium の水準をそのまま引き継ぐと、うちで決めた仕組みが2つ動きません。</strong></p>
+<ol type="1">
+<li><strong>盾スキルの％軽減が効きません。</strong> 素ダメージ10だと盾参（50%軽減）でも5しか減らず、盾壱と盾弐の差が2ポイントになります</li>
+<li><strong>固定成長の刻みが作れません。</strong> HPが毎レベル0.59しか伸びないので、整数を配ると「2レベルに1回だけ+1」になります</li>
+</ol>
+<p><strong>Heartium が成長率75%で成立しているのは乱数だからです。</strong> 乱数を消した時点で、この水準は使えません。</p>
+<p>久遠型（10倍）まで上げないのは、暗算できなくなることと、盤面70〜110体を読む負荷が上がるためです。</p>
+<p>固定成長の伸びは次のとおりです（Lv1→40）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>初期</th>
+<th>上限</th>
+<th>配り方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HP</td>
+<td>40</td>
+<td>120</td>
+<td>毎レベル +2</td>
+</tr>
+<tr>
+<td>力</td>
+<td>10</td>
+<td>60</td>
+<td>毎レベル +1、うち11回だけ +2</td>
+</tr>
+<tr>
+<td>技</td>
+<td>12</td>
+<td>65</td>
+<td>毎レベル +1、うち14回だけ +2</td>
+</tr>
+<tr>
+<td>速さ</td>
+<td>10</td>
+<td>60</td>
+<td>毎レベル +1、うち11回だけ +2</td>
+</tr>
+<tr>
+<td>守備</td>
+<td>6</td>
+<td>32</td>
+<td>39レベル中26回だけ +1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>「うち11回だけ +2」をどのレベルに置くかが、そのまま成長曲線になります。</strong> 章の区切りやクラスチェンジの直前へ集めれば段差が出ます。</p>
+<p>詳細と参考2作の実測値は <code>2026-08-25-SRPG-参考2作の数値設計.md</code> にあります。</p>
+<p><strong>2026-08-23 に7項目を決めました。</strong> Ｔ・Ｓ氏の発言と突き合わせたうえでの判断です。経緯は <code>2026-08-23-SRPG-TS氏の発言と設計判断の突き合わせ.md</code>。</p>
+<h3 id="d2-総勢30人出撃枠1820にしたことで連鎖する調整">総勢30人・出撃枠18〜20にしたことで連鎖する調整</h3>
+<p><strong>控えを作ります。</strong> 同日に一度は全員出撃で決めましたが、ボリュームを Heartium 同等以上にする方針が決まったので、総勢を30人へ増やして出撃枠を18〜20に戻しました。Heartium の出撃枠は平均5.0人・最大18人なので、<strong>盤面に出る人数はこれで同等以上になります。</strong></p>
+<p>通常マップの敵は <strong>30〜45体</strong> のまま据え置きます。盤面に出る味方の数が変わらないためです。</p>
+<p><strong>控えができたので、加入するキャラ全員に毎マップの見せ場は要りません。</strong> 代わりに、支援会話と加入イベントで台詞量を積む器ができます。</p>
+<p><strong>敵ターンの高速化が必須になります。</strong> 敵30〜45体が1体ずつ動くと待ち時間が長くなります。SRPG Studio の設定と、必要ならプラグインで詰めます。</p>
+<p><strong>支援会話と拠点会話の位置づけは未決です。</strong> 控えのキャラがいなくなるので、Heartium型（支援会話177件）に寄せるか、久遠の彼方型（拠点での自由行動）に寄せるかを、シナリオの量が見えてから決めます。</p>
+<h3 id="d2-目指す戦場の形2026-08-23-オーナー指示">目指す戦場の形（2026-08-23 オーナー指示）</h3>
+<p><strong>多対多で、味方が次々に倒れながら、ぎりぎりで突破する形</strong>にします。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>盤面の規模</td>
+<td>味方18〜20人＋<strong>同盟軍</strong>＋敵30〜60体。合計70〜110体になるマップも置く</td>
+</tr>
+<tr>
+<td>同盟軍</td>
+<td><strong>AIが勝手に動くNPCを基本とし、一部を操作できる混在も使う</strong></td>
+</tr>
+<tr>
+<td>味方の消耗</td>
+<td><strong>倒れる前提で組む</strong>。負傷離脱なので次のマップには戻る。1マップの中で削られていくことを織り込む</td>
+</tr>
+<tr>
+<td>MPの枯渇</td>
+<td>長期戦でMPが尽き、<strong>一般武器に持ち替えながら戦う</strong>。持ち替えた時点で火力が落ちる</td>
+</tr>
+<tr>
+<td>敗北条件</td>
+<td><strong>マップごとに調整する</strong>。「特定の1人さえ生き残れば勝ち」のような形も使う</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>部隊が壊滅寸前まで削られたうえで勝つ</strong>という体験が中心です。負傷離脱にしてあるので、毎マップ限界まで削っても次に響きません。ロストがあると誰も死なせられず、この形は作れません。</p>
+<p>Ｔ・Ｓ氏は「SRPGのプレーヤーは勝ち筋が一つでもあれば勝ちたがるから、敵を無敵かつ必殺攻撃にするしかない。でも物語破壊だからしたくない」と述べています。<strong>この線を正面から取りに行く設計です。</strong></p>
+<p><strong>MP管理がゲームの中心になります。</strong> 長期戦になるほど部隊全体が弱り、MPが尽きた者から一般武器に落ちていきます。</p>
+<p><strong>章間の武器強化は、主人公とヒロインが二人で行います。</strong> 誰を強化するかで部隊の形が変わり、取り返しがつきません。強くしなければ次のマップで死ぬかもしれず、強くすれば彼女が疲弊します。</p>
+<p><strong>強化を重ねるほど彼女の姿が変わる</strong>形にできます。顔グラの差分で消耗を積み上げれば、プレイヤーが自分の判断でそこまで削ったと分かります。</p>
+<h3 id="d2-戦場の演出2026-08-24-決定">戦場の演出（2026-08-24 決定）</h3>
+<p><strong>戦争の規模感を出すために5件を採ります。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>中身</th>
+<th>使う場面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>戦況報告</strong></td>
+<td>ターンの始めに盤面外の戦況が入る</td>
+<td><strong>盤面に影響があるときだけ。</strong> 増援が来る、勝利条件が変わる、敵が減る</td>
+</tr>
+<tr>
+<td><strong>ネームド隊の特性</strong></td>
+<td>隊ごとに動き方が違う（突出・慎重・追撃・温存）</td>
+<td>敵と同盟軍の両方</td>
+</tr>
+<tr>
+<td><strong>部隊の分割配置</strong></td>
+<td>出撃位置を2〜3箇所に分ける</td>
+<td>効果が出るマップのみ</td>
+</tr>
+<tr>
+<td><strong>補給線</strong></td>
+<td>補給地点を確保するとMPと無銘武器が届く</td>
+<td><strong>味方側だけ。複数の地点を同時に守る形にする</strong></td>
+</tr>
+<tr>
+<td><strong>攻城と籠城</strong></td>
+<td>門や壁を壊しながら進む。守る側も作る</td>
+<td><strong>複数のマップを用意する</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>時間経過（長期戦で夜になる）はマップ次第で使います。</strong></p>
+<p>落としたのは次の4件です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>落とした案</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>士気</td>
+<td>味方に有利すぎる</td>
+</tr>
+<tr>
+<td>戦後の報告</td>
+<td>つっこみどころが増える</td>
+</tr>
+<tr>
+<td>戦線の押し引き</td>
+<td>実装が重い</td>
+</tr>
+<tr>
+<td>敵将の名乗り</td>
+<td>SRPGに一騎打ちが合わない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>増援の新兵に無銘武器を配る案も落としました。</strong> 魔力を流すのは生涯に一度なので、新兵に配る場面が成立しません。</p>
+<h3 id="d2-軍勢の扱い">軍勢の扱い</h3>
+<p><strong>軍勢はバリアを持ち、通常の攻撃が通りません。</strong> 貫通の技法を習得するまで何をしても削れず、習得して初めて戦えます。絶望から抵抗への転換を、そのまま数値で表現します。</p>
+<p><strong>バリアの仕様を決めました</strong>（2026-08-23）。技法を習得した者だけがバリアを削り、<strong>壊し切ると以後は技法を持たない者の攻撃も通ります。</strong> 壊し切れないままターンが終わると全回復するので、集中して1体を落とすか、分散して結局どれも壊せずに終わるかの判断が毎ターン出ます。<strong>部隊の一部しか技法を持たなくても全員で戦えるので、習得者を選び損ねて詰む形にはなりません。</strong></p>
+<p><strong>壊したバリアは、そのマップの間ずっと戻りません</strong>（2026-08-23 決定）。毎ターン戻すと同じ作業の繰り返しになるためです。バリアの量（本体HPの50〜100%）と、技法を習得させる人数（部隊の3分の1〜半分）はまだ決めていません。</p>
+<p><strong>技法は軍勢の兵には効きますが、王には効きません。</strong> ゲートを閉じて王を魔界から切り離してはじめて通ります。</p>
+<p>技法は魔力を要するので、等級社会の全否定にはなりません。血で決まる等級とは別に、習熟という軸が一本立つだけです。</p>
+<h2 id="d2-13-クラス構成">13. クラス構成</h2>
+<p><strong>標準</strong>: 剣士 → 剣豪／騎士 ｜ 槍兵 → 槍騎兵 ｜ 斧兵 → 戦士 ｜ 弓兵 → 狙撃手 ｜ 魔道士 → 賢者 ｜ 僧侶 → 司祭 ｜ 騎馬 ｜ 飛行</p>
+<p><strong>特殊</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>武器砕き</strong></td>
+<td>相手の魔力武器の破壊を狙う。最も恐れられる。<strong>敵専用</strong>（魔力なしは味方に入れない）</td>
+</tr>
+<tr>
+<td><strong>無銘使い</strong></td>
+<td>未注入の無銘武器を複数持ち替えて戦う。MPを使わないので枯れず、三すくみにも自在に対応できる。決定力はない</td>
+</tr>
+<tr>
+<td><strong>魔力喰い</strong></td>
+<td>敵のMPを奪う。長期戦を仕掛ける側の切り札</td>
+</tr>
+<tr>
+<td><strong>錬成者</strong></td>
+<td>王族。戦闘力は低い。味方の武器を<strong>そのマップの間だけ</strong>強化する（リンデの恒久的な強化とは別物）。<strong>味方の錬成者はリンデのみで、この一時強化は敵側の機能</strong></td>
+</tr>
+<tr>
+<td><strong>皇女の護衛</strong></td>
+<td>アレン用の専用クラス（2026-08-24 命名）。護衛小隊長として抜擢された経歴をそのままクラス名にした。上級は<strong>誓いの盾</strong>で、離反後に守る対象が帝国から一人へ変わることを示す。ジークフリートの「帝国の剣」と攻守で対になる</td>
+</tr>
+<tr>
+<td><strong>帝国の剣</strong></td>
+<td>ジークフリート用の専用クラス（2026-08-22 命名。旧「兄の専用クラス」）。<strong>錬成は持たず、戦闘に特化する。</strong> 中身とクラスチェンジは未決</td>
+</tr>
+<tr>
+<td><strong>聖騎士団長</strong></td>
+<td>ルシェイン用の専用クラス（2026-08-22 命名）。南の聖騎士団の長。中身は未決</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d2-14-未決事項">14. 未決事項</h2>
+<p>2026-08-21 のスマホ側セッション3回ぶんを取り込んだ統合版です。</p>
+<h3 id="d2-次に手を付けるとよい順">次に手を付けるとよい順</h3>
+<ol type="1">
+<li><strong>追撃隊の指揮官と元小隊員2人。</strong> 序盤の敵側が埋まり、章数の見通しが立つ</li>
+<li><strong>東の国の性格。</strong> 序盤で通る3国が揃う</li>
+<li><strong>味方ユニットの編成表。</strong> 1と2が決まると加入枠が確定する</li>
+<li><strong>章配置と章数。</strong> ここまで揃えば割れる</li>
+</ol>
+<h3 id="d2-物語">物語</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>章配置と章数。</strong> 28ブロックを何章に割るか。4部24章では収まらない見込み</label></li>
+<li><label><input type="checkbox" />序盤の章数（チュートリアルを何枚置くか）</label></li>
+<li><label><input type="checkbox" /><strong>中央の峠を抜けられた理由。</strong> 帝国が真っ先に押さえる場所なので、追手より半日早かった、雪で封鎖が遅れた、などが要る</label></li>
+<li><label><input type="checkbox" />10（ルシェインとの決着）を大軍戦にするか、一騎討ちに寄せるか</label></li>
+<li><label><input type="checkbox" />10に帝国も加えて三つ巴にするか</label></li>
+<li><label><input type="checkbox" />数ヶ月の捕囚を章として描くか、跳ばすか。その間、残った仲間たちが何をしていたか</label></li>
+<li><label><input type="checkbox" />盟主国の精鋭が離れる場面を描くか、地の文で処理するか</label></li>
+<li><label><input type="checkbox" />露見後、盟主国の優しい王をどう描くか（17で死ぬ）</label></li>
+<li><label><input type="checkbox" />アレンが母の件をリンデに伝えるか</label></li>
+<li><label><input type="checkbox" />部隊が分断される失策を誰に負わせるか</label></li>
+<li><label><input type="checkbox" />リンデが自分の血を知るのは18で確定。<strong>アレンがそれをどう受け止めるか</strong></label></li>
+<li><label><input type="checkbox" />母が語る真実の具体的な中身</label></li>
+<li><label><input type="checkbox" />皇帝が誤読に気づく場面を作るか（<strong>保留</strong>。兄が気づく側なので、父は信じたまま退場するほうが対比が効く）</label></li>
+<li><label><input type="checkbox" />初代の魔族を復活させるか。<strong>初代がいつ死んだかで誤読がいつ生まれたかが決まる</strong></label></li>
+<li><label><input type="checkbox" />和は軍勢の存在を知っていたはずだが、大陸に伝えなかったのか、伝えたが信じられなかったのか</label></li>
+<li><label><input type="checkbox" />王がいつこちら側へ渡ってくるか（ゲートを閉じる前である必要がある）</label></li>
+</ul>
+<h3 id="d2-人物">人物</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>追撃隊の指揮官（ゲルハルト）の結末。</strong> 元小隊員2人（付いてこなかった者）をどのマップで出すか</label></li>
+<li><label><input type="checkbox" /><strong>味方ユニットの編成表</strong>（クラス・加入章・国の配分）。一度組んだが破棄したので作り直し</label></li>
+<li><label><input type="checkbox" /><strong>ルシェインの家名。</strong> 神殿に引き取られた神童なので、家名を持たない設定にする案もあります</label></li>
+<li><label><input type="checkbox" /><strong>母がゲートを抑えてきた期間が README 内で食い違う</strong>（2026-08-22 QAで発覚）。6章は「20年前の出撃で残った」「20年抑えた」と書き、4章は「19年前にヒロイン誕生」「その後、身を挺してゲートを抑えに行く。ヒロインの幼少期にいなくなる」と書いている。出撃から抑え始めるまでに数年ある計算になるので、どちらかに寄せる</label></li>
+<li><label><input type="checkbox" />兄の母である先妻の消息（死別か離縁か）</label></li>
+<li><label><input type="checkbox" />兄の専用クラスの中身とクラスチェンジ</label></li>
+<li><label><input type="checkbox" />兄の加入位置（帝国が倒れる前後）</label></li>
+<li><label><input type="checkbox" />王族が壊滅する範囲に、味方に加わった兄をどう例外にするか</label></li>
+<li><label><input type="checkbox" />各国の首脳。露見時にどう転ぶか</label></li>
+<li><label><input type="checkbox" />最強の将（ルチアーノ）の副官の名前。砕かれる場面の設計</label></li>
+<li><label><input type="checkbox" />東で拾う騎馬使いの素性</label></li>
+<li><label><input type="checkbox" />帝国北部の撤退戦と盟主国での加入キャラ</label></li>
+<li><label><input type="checkbox" />伝承者を味方ユニットにするか、NPCにとどめるか</label></li>
+<li><label><input type="checkbox" />若い従妹（リンデと同世代の錬成者）を登場させるか。従弟コンラートを追撃側に置いたので、味方側に従妹を置くと血族が両側に割れます</label></li>
+<li><label><input type="checkbox" />軍勢の王の姿と、断片的に語る内容</label></li>
+</ul>
+<h3 id="d2-各国">各国</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>東の国の性格。</strong> 魔法が盛んなことだけ決定。産業と政治が空いている</label></li>
+<li><label><input type="checkbox" />各国の首脳のうち、北・東の王の名前（盟主国はロレンツォ、南はアズラフで確定）</label></li>
+<li><label><input type="checkbox" />帝国の最新兵器の中身。<strong>魔力武器の体系と別枠にするか</strong>で武器砕きの脅威に影響</label></li>
+<li><label><input type="checkbox" />帝国の首都をはじめ、各都市の名前</label></li>
+</ul>
+<h3 id="d2-システム">システム</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />レベルアップで何が伸びるか（<strong>MPは血統固定なので伸びない</strong>。固定成長にしたので、クラスごとの伸び値を決める）</label></li>
+<li><label><input type="checkbox" />リンデが1回の回復で削るHPの量</label></li>
+<li><label><input type="checkbox" /><strong>MPが尽きても一般武器で戦えるので絶望が緩む。</strong> 一般武器の性能をどこまで落とすか</label></li>
+<li><label><input type="checkbox" />貫通の技法を部隊全員に習得させるか、一部に限るか</label></li>
+<li><label><input type="checkbox" />武器を砕かれることと、MPが尽きることを、どう出し分けるか</label></li>
+<li><label><input type="checkbox" /><strong>敵ターンの高速化</strong>（2026-08-23 追加）。敵30〜45体が1体ずつ動く待ち時間をどう詰めるか</label></li>
+<li><label><input type="checkbox" /><strong>支援会話と拠点会話のどちらに寄せるか</strong>（2026-08-23 追加）。台詞17,012件を積むには両方を使う見込み。Heartium は会話イベント177件を支援と拠点の両方に転用している</label></li>
+<li><label><input type="checkbox" />経験値を戦闘以外のどの行動に付けるか（治癒、支援、拠点での行動など）</label></li>
+<li><label><input type="checkbox" />下限レベルの計算方法</label></li>
+<li><label><input type="checkbox" />命中率の下限をどこに置くか（Ｔ・Ｓ氏「7〜8割は文句言われる」）</label></li>
+<li><label><input type="checkbox" /><strong>章間の錬成の回数上限を何回にするか</strong>（2026-08-23 追加）。痛みは出ないが疲れるので限りがある</label></li>
+<li><label><input type="checkbox" /><strong>バリアの量と、技法を習得させる人数</strong>（2026-08-23 追加）。持続はマップの間ずっとで決定</label></li>
+<li><label><input type="checkbox" /><strong>リンデが砕かれた武器を作り直せる設定を入れた場合、ルチアーノが砕かれる場面の絶望が減らないか</strong>（2026-08-23 追加）。判断の材料は <code>2026-08-23-SRPG-固有ギミック案.md</code> の4節</label></li>
+<li><label><input type="checkbox" /><strong>リンデが砕かれた武器を作り直せる設定を入れるか</strong>（2026-08-23 追加）。入れると武器の永久喪失をゲームに戻せる。5章と6章に例外を1つ足すだけで、物語の筋は書き換えずに済む見込み</label></li>
+<li><label><input type="checkbox" /><strong>戦争を演出する10案の採否</strong>（2026-08-23 追加）。<code>2026-08-23-SRPG-固有ギミック案.md</code> の5節</label></li>
+</ul>
+<h3 id="d2-地図">地図</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>微調整と清書</strong>（下描きの段階）</label></li>
+<li><label><input type="checkbox" />大陸の外側。東の海の向こうは空いている</label></li>
+</ul>
+<h3 id="d2-この版で解消したもの">この版で解消したもの</h3>
+<p>主人公の名前と年齢／神の血が測定に映らない理由／父が神なら家柄は母方のはず／錬成の代償と戦闘中のHP消費を統一するか（<strong>戦闘中は軽い痛み</strong>）／主人公たちが真実を知る経路（<strong>露見で大枠、母から詳細</strong>）／兄を錬成者として扱うか（<strong>錬成は弱く戦闘特化</strong>）／兄が代役を務めているか（<strong>務まらない</strong>）／和の王家が魔族かどうか（<strong>魔族ではない</strong>）／軍勢との決着の形（<strong>ゲートの完全閉鎖と、そのうえでの王の撃破</strong>）／和への航路が出る港（<strong>盟主国の南西岸</strong>）／大陸の配置と隣接関係（<strong>8章</strong>）</p>
+<p><strong>2026-08-23 に解消</strong>: 追撃（<strong>スキル持ちのみ</strong>）／成長（<strong>固定</strong>）／セーブ（<strong>いつでも可</strong>）／武器熟練度（<strong>採用しない</strong>）／スキル発動（<strong>任意発動が基本</strong>）／経験値（<strong>倒したキャラに多く・戦闘以外でも・下限レベルあり</strong>）／出撃枠（<strong>総勢30人・出撃18〜20人</strong>）／通常マップの敵数（<strong>30〜45体</strong>）／ボリュームの下限（<strong>Heartium 同等以上</strong>）</p>
+<p><strong>2026-08-22 に解消</strong>: 帝国以外の5国の国名と接続辞（<strong>アウレリア／ヨルヴィク／ザヴィエラ／カディーシュ／ヤシマ</strong>）／和の国の表記（<strong>カタカナで統一</strong>）／立ち絵 <code>09-敵国王族</code> の役割（<strong>帝国の王族の将校コンラート。リンデの従弟で追撃隊に同行</strong>）／盟主国の王・最強の将・南の司祭王・追撃隊の指揮官・母・ヤシマの3人の名前</p>
+<h2 id="d2-15-キャラクターシートの項目">15. キャラクターシートの項目</h2>
+<p><strong>別セッションでキャラを作るときは、この項目を埋めます。</strong></p>
+<p><strong>基本</strong>: 名前 ／ 年齢 ／ 性別 ／ 出身国 ／ 身分 ／ 魔力等級</p>
+<p><strong>画像制作の共通ルール</strong>: 可能な限り全身のシルエットで人物を判別できるポーズにする。既存キャラとポーズ、装備の構え、衣装の外形を重ねない。最低1色は縮小表示でも分かる目立つ色面として使う。表情は大げさにせず、眉、まぶた、視線、口元で性格を示す。</p>
+<p><strong>武器</strong>: 種類 ／ 名前 ／ 見た目 ／ <strong>武器を得た経緯</strong>（誰が錬成した無銘武器に、いつ魔力を流したか）／ ヒロインに強化されているか</p>
+<p>武器を得た経緯は<strong>人生で一度きりの出来事</strong>です。ここにその人の背景が全部出ます。良い無銘武器を買えたのか、拾い物だったのか、誰かに与えられたのか。</p>
+<p><strong>ゲーム</strong>: クラス ／ 成長傾向 ／ 加入する章 ／ 部隊での役割</p>
+<p><strong>物語</strong>: 性格 ／ 主人公との関係 ／ <strong>なぜ主人公とヒロインを慕うのか</strong> ／ 抱えているもの</p>
+<p><strong>ビジュアル</strong>: 外見の特徴 ／ 服装 ／ 表情差分の種類</p>
+<p>錬成者の一族なら<strong>角と長い耳</strong>が必須です。造形の正本は <code>../creative/owner-visual-preferences.md</code>。8/19 に作った「水没書庫の番人」（緑髪・紫灰色の肌・尖った耳・小さな角）が、ヒロインの原型として使えます。</p>
+<h2 id="d2-16-制作の土台">16. 制作の土台</h2>
+<h3 id="d2-環境">環境</h3>
+<ul>
+<li>SRPG Studio（Steam版）。プロジェクトは <code>デスクトップ\Project1\Project1.srpgs</code>（162ファイル・5.6MB。デスクトップ直下に置いたままにします）</li>
+<li><strong>SRPG Studio EX が2026年11月に出ます。</strong> 無印のプロジェクトを読み込めます</li>
+<li>エンジンのスクリプトは <code>japanese/Script/</code> に157ファイル・79,097行の JavaScript</li>
+</ul>
+<h3 id="d2-実装するときの調べる順序2026-08-24-オーナー指示">実装するときの調べる順序（2026-08-24 オーナー指示）</h3>
+<p><strong>自作から始めません。</strong> 次の順に調べます。</p>
+<ol type="1">
+<li><strong>参考2作（Heartium・久遠の彼方）で使っていないかを調べる。</strong> 抽出済みのプラグイン182本とスクリプトを見る</li>
+<li><strong>無ければ配布サイトを探す。</strong> o-to氏の保管庫、SRPG Studio のスレ、その他の配布元</li>
+<li><strong>それでも無ければ自作を検討する</strong></li>
+</ol>
+<p>プラグインの一覧は <code>SRPG\05-参考作品\プラグイン一覧.md</code> にあります。182本のうち作者が判明しているのは59本で、残り123本は配布元の特定が要ります。</p>
+<h3 id="d2-実装の見通し">実装の見通し</h3>
+<p>2026-08-21 にエンジンのスクリプトを読んで判定しました。詳細は <code>2026-08-21-SRPG-HP上限とMPの実装検証.md</code> にあります。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>やりたいこと</th>
+<th>見通し</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MPの消費と回復</td>
+<td><strong>MPという標準パラメータはありません。武器の使用回数で代用せず、MPを独自に作ると決めました</strong>（2026-08-21 オーナー判断）。設計は <code>2026-08-21-SRPG-MPシステム設計.md</code></td>
+</tr>
+<tr>
+<td>ヒロインが味方のMPを回復する</td>
+<td>耐久回復アイテムでできます。ただし効果は全回復のみで、量を決めたいなら自作します</td>
+</tr>
+<tr>
+<td>ヒロインのHP上限を削り、マップ終了で戻す</td>
+<td><strong>ステートの能力補正でできます。</strong> 解除はマップのクリア時に自動で起きます</td>
+</tr>
+<tr>
+<td>武器の破壊と、以後の魔力喪失</td>
+<td>破壊は標準機能にあります。以後の喪失は下の衝突を解決してからです</td>
+</tr>
+<tr>
+<td>章間の武器強化（二人で行う）</td>
+<td><strong>標準機能で可能な見込み</strong>。武器の差し替えイベントで代用できる</td>
+</tr>
+<tr>
+<td>三すくみの数値を大きくする</td>
+<td><strong>標準機能で可能</strong></td>
+</tr>
+<tr>
+<td>特定ユニット専用の武器</td>
+<td><strong>標準機能で可能</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>武器の使用回数をMPとして使うと、MPが尽きて一般武器に落ちることと、武器を砕かれて二度と戻らないことが、同じ「破損」の仕組みで起きます。<strong>この衝突を避けるため、MPは独自に作ることにしました。</strong> TS氏が「新説魔法少女」「久遠の彼方」で実装していた実績が根拠です。</p>
+<p>足場は揃っています。ユニット・クラス・武器・アイテム・ステート・武器タイプのすべてに「カスタムパラメータ」があり、アイテムの種類とスキルの種別に「カスタム」があります。コンフィグには「グローバルパラメータ」「変数設定」「グローバルスイッチ」もあります。</p>
+<p>エディタでの確認は同日に済ませました。ステートの能力補正に負の値が入ること、武器の耐久を0にできること、武器タイプに「破損時の武器」があること、耐久アイテムの効果に「全回復・半減・破壊」があることを、実際に画面で確かめています。残るはゲーム中の実挙動の確認だけです。</p>
+<h3 id="d2-絵">絵</h3>
+<ul>
+<li>顔グラ、立ち絵、イベントCGは生成AIで作ります</li>
+<li>01ヒロイン候補、02仲間候補、09敵国王族には会話用顔グラがあります。01の顔は <code>creative/assets/2026-08-19-owner-preference-diverse-8/05-水没書庫の番人.png</code> を正本とし、09は01と異なる後方へ流れる黒角を使います。</li>
+<li><strong>Photoshop は使いません</strong>。加工は Photopea と Python（rembg・Pillow）</li>
+<li>キャラチップと戦闘モーションはフリー素材で始め、主要キャラだけ後からオリジナルへ</li>
+<li>戦闘モーションは192x192のコマ画像</li>
+</ul>
+<h4 id="d2-表情差分の量2026-08-23-決定">表情差分の量（2026-08-23 決定）</h4>
+<p><strong>Heartium 方式を採ります。</strong> 立ち絵は1キャラ1枚にして、表情は顔グラで持ちます。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>立ち絵</td>
+<td><strong>1キャラ1枚</strong>。表情差分は作らない</td>
+</tr>
+<tr>
+<td>顔グラ</td>
+<td><strong>主要キャラ1人あたり8表情</strong></td>
+</tr>
+<tr>
+<td>顔グラのサイズ</td>
+<td>96×96のコマ。複数キャラを1枚の画像にまとめる</td>
+</tr>
+<tr>
+<td>モブ</td>
+<td>1〜2表情</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>8表情の内訳</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">#</th>
+<th>表情</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>通常</td>
+<td>標準</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>笑み</td>
+<td>好意、余裕</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>怒り</td>
+<td>対立、決意</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>驚き</td>
+<td>露見、急変</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>困惑</td>
+<td>迷い、当惑</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>伏し目</td>
+<td>沈黙、諦め、目を閉じる</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><strong>泣き</strong></td>
+<td>喪失の場面</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><strong>ダメージ顔</strong></td>
+<td>戦闘中の被弾</td>
+</tr>
+</tbody>
+</table></div>
+<p>主要20人×8表情＝160コマなので、<strong>1,152×1,152の画像1枚（144コマ）＋αで収まります</strong>。</p>
+<p><strong>参考2作との比較</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Heartium</th>
+<th>久遠の彼方</th>
+<th>うち</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>立ち絵</td>
+<td>1キャラ1枚（46人）</td>
+<td>1キャラ平均20枚（57人）</td>
+<td><strong>1キャラ1枚（18〜20人）</strong></td>
+</tr>
+<tr>
+<td>表情の持ち方</td>
+<td>顔グラ96×96に集約</td>
+<td>立ち絵ごとに用意</td>
+<td><strong>顔グラに集約</strong></td>
+</tr>
+<tr>
+<td>総枚数</td>
+<td>138枚</td>
+<td>1,782枚</td>
+<td>立ち絵20枚＋顔グラ2〜3枚</td>
+</tr>
+</tbody>
+</table></div>
+<p>久遠の彼方は主人公99枚、ヒロイン93枚を用意しています。<strong>同等は追いません。</strong></p>
+<p><strong>強い表情の扱い</strong>。Ｔ・Ｓ氏は「複数の感情を整理できず強い表情（叫んだり泣いたり）がアホっぽい。無表情とか笑みを浮かべる程度は現状でも高クオリティ」と述べています。泣きとダメージ顔は入れますが、<strong>叫びや絶叫は作りません</strong>。</p>
+<h4 id="d2-表情差分の生成手順2026-08-23-試作">表情差分の生成手順（2026-08-23 試作）</h4>
+<p>表情差分は、承認済みの通常顔を毎回の編集元にします。 直前に生成した差分を次の編集元にすると、髪、角、耳、服の線が少しずつ変わるためです。</p>
+<p>生成は1表情ずつ行い、プロンプトには次の条件を毎回入れます。</p>
+<ul>
+<li>変更箇所を眉、まぶた、口に限定する</li>
+<li>顔の向き、視線、髪、角、耳、装飾、服、構図、照明を維持する</li>
+<li>表情は通常サイズで判別できる強さにする</li>
+<li>歯を見せる笑顔、叫び、絶叫などの大きな表情は避ける</li>
+<li>画像サイズを1024×1536に固定する</li>
+</ul>
+<p>最初の試作では、困惑と痛みは控えめな指定で判別できました。 微笑みは「口角を少し上げる」だけでは通常顔との差が小さかったため、次の指定へ直しました。</p>
+<blockquote>
+<p>両側の口角を控えめだが判別できる程度に上げる。歯は見せない。下まぶたをわずかに緩め、目元に軽い温かさを加える。通常サイズで微笑みと分かる強さにするが、明るすぎる笑顔にはしない。</p>
+</blockquote>
+<p>生成後は通常顔と並べ、表情の判別、顔以外の変化、寸法を確認します。 黒背景は表情を確認する途中の試作に限り、納品版には使いません。 <strong>表情差分は透過PNGで渡します。</strong> 「透明背景」と指定して市松模様そのものが描かれた例があるため、納品前にPNGのピクセル形式と四隅のアルファ値を確認します。 透過できていない場合は、透過処理を済ませてから納品します。</p>
+<p>今回の試作は <code>デスクトップ\SRPG\02-キャラ\_表情差分テスト\</code> にあります。 採用した微笑みは <code>03-微笑み-v2.png</code> です。</p>
+<h3 id="d2-素材の管理">素材の管理</h3>
+<p>素材ごとに<strong>配布元・利用条件・商用可否・確認日</strong>を台帳で記録します。台帳は <code>使用素材台帳.md</code>（2026-08-23 作成）。PDFは <code>01-設計・資料\03-素材の作り方\SRPG-使用素材台帳.pdf</code> にあります。</p>
+<h3 id="d2-販売">販売</h3>
+<ul>
+<li>SRPG Studio 製ゲームの有料販売は公式に許可されています</li>
+<li>Steam Direct の登録料は100ドル。支払い前にオーナーへ確認します</li>
+<li>英語対応が事実上必須。メニューの Steam(S) と ローカライズ(L) の中身は未確認</li>
+</ul>
+<h2 id="d2-17-成果物の置き場所">17. 成果物の置き場所</h2>
+<p><strong>SRPG 案件の成果物はすべてデスクトップの <code>SRPG\</code> へ置きます</strong>（2026-08-21 オーナー指示）。他案件の「Company成果物」には置きません。</p>
+<pre><code>デスクトップ\SRPG\
+├── 01-設計・資料 ← 設計書のPDF、仕様、調査結果。中は5つに分けてある（2026-08-24）
+│   ├── 00-まず読む       ← 設計まとめ、現在地と進め方、桜井原則、TS原則、設計一式HTML
+│   ├── 01-ゲーム設計     ← 章配置案、味方ユニット編成表、スキル一覧、MPシステム、固有ギミック、勝敗条件
+│   ├── 02-参考作品の分析 ← Heartium と久遠の彼方の分析、マップ設計、キャラ造形
+│   ├── 03-素材の作り方   ← GraphicsGale の手引き、キャラチップの描き方、使用素材台帳
+│   └── 04-世界地図       ← 確定版の地図
+├── 02-キャラ    ← キャラ設定、顔グラ、立ち絵
+├── 03-素材      ← フリー素材、加工前後の画像、戦闘モーション
+├── 04-なろう版  ← 小説投稿サイト向けの原稿
+├── 05-参考作品  ← 参考作品から抽出したシナリオ・スクリプト・素材
+└── 90-過去版    ← 差し替えた旧版
+
+デスクトップ\Project1\  ← ゲームプロジェクト本体（SRPG Studio で開く）</code></pre>
+<p><strong>PDFを出すときは <code>01-設計・資料</code> の直下ではなくサブフォルダを指定します。</strong> 直下はフォルダだけにしておき、資料が増えても探せる状態を保ちます。</p>
+<div class="sourceCode" id="d2-cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="d2-cb3-1"><a href="#d2-cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">USERPROFILE</span><span class="st">\.company\tools\md2pdf.ps1&quot;</span> <span class="st">&quot;2026-08-24-SRPG-スキル一覧.md&quot;</span> `</span>
+<span id="d2-cb3-2"><a href="#d2-cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">-</span>OutDir <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">USERPROFILE</span><span class="st">\OneDrive\デスクトップ\SRPG\01-設計・資料\01-ゲーム設計&quot;</span></span></code></pre></div>
+<p>ゲームプロジェクト本体 <code>Project1</code> は <strong>デスクトップ直下のまま</strong> です。SRPG Studio の「最近開いたプロジェクト」の履歴を切らないためで、<code>SRPG\</code> の中へは移しません（2026-08-21 オーナー指示）。</p>
+<p><strong>この運用はどのセッションでも守ります。</strong> company の <code>CLAUDE.md</code> に例外3として、記憶 <code>srpg-deliverables-desktop-folder</code> にも記録済みです。</p>
+<p>設計・検討の元データ（Markdown）は従来どおり <code>.company/game/</code> に置き、PDFなど渡せる形にしたものをデスクトップへ出します。</p>
+<h2 id="d2-18-関連ファイル">18. 関連ファイル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>場所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>キャラ造形の正本</td>
+<td><code>../creative/owner-visual-preferences.md</code></td>
+</tr>
+<tr>
+<td>ヒロインの原型（水没書庫の番人）</td>
+<td><code>../creative/briefs/2026-08-19-水没書庫の番人-場面差分8枚.md</code> ほか2件</td>
+</tr>
+<tr>
+<td>好み確認用の試作8人</td>
+<td><code>../creative/briefs/2026-08-19-女性キャラクター好み多様化8人.md</code></td>
+</tr>
+<tr>
+<td>決定と学び</td>
+<td><code>../secretary/notes/2026-08-20-decisions.md</code>、<code>../secretary/notes/2026-08-21-decisions.md</code></td>
+</tr>
+<tr>
+<td>事業マップの登録</td>
+<td><code>../secretary/notes/事業マップ.md</code> の自社資産</td>
+</tr>
+<tr>
+<td>設計の物差し（桜井原則）</td>
+<td><code>桜井政博氏の設計原則.md</code>（原則29件。合致10・要判断15・未設計4。IDで参照する）</td>
+</tr>
+<tr>
+<td>QAチェックリスト</td>
+<td><code>../qa/checklists/game-design-doc-checklist.md</code>（面白さの観点の節に桜井原則を入れてある）</td>
+</tr>
+<tr>
+<td>実装の検証結果</td>
+<td><code>2026-08-21-SRPG-HP上限とMPの実装検証.md</code></td>
+</tr>
+<tr>
+<td>MPシステムの設計</td>
+<td><code>2026-08-21-SRPG-MPシステム設計.md</code>（<strong>実装手段は o-to氏の <code>UnitEP.js</code> へ置き換わる見込み。</strong> 自作前提の実装計画は <code>_archive/</code> へ移した）</td>
+</tr>
+<tr>
+<td>スマホ壁打ちの記録（原文）</td>
+<td><code>セッション記録/</code> に5件（2026-08-21）</td>
+</tr>
+<tr>
+<td>世界地図（確定版）</td>
+<td><code>デスクトップ\SRPG\01-設計・資料\04-世界地図\SRPG-世界地図（2026-08-22・国名確定）.jpg</code></td>
+</tr>
+<tr>
+<td>世界地図の下描き</td>
+<td><code>デスクトップ\SRPG\90-過去版\SRPG-世界地図（下描き・2026-08-21）.jpg</code>（2026-08-24 に過去版へ移した）</td>
+</tr>
+<tr>
+<td>世界地図のQAレビュー</td>
+<td><code>../qa/reviews/2026-08-21-SRPG-世界地図.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d2-19-スマホで進めるとき">19. スマホで進めるとき</h2>
+<p>このファイルを章ごとに割って、タニメモのルート直下「SRPG」フォルダへ写しを置きます。外出先で読み、思いついたことをその場で書き足すためのものです。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>メモ</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRPG 00 案件ホーム</td>
+<td>方針・目指す体験・参照作品・メモの目次</td>
+</tr>
+<tr>
+<td>SRPG 01 世界設定</td>
+<td>4章と5章</td>
+</tr>
+<tr>
+<td>SRPG 02 主要人物</td>
+<td>6章</td>
+</tr>
+<tr>
+<td>SRPG 03 国</td>
+<td>7章</td>
+</tr>
+<tr>
+<td>SRPG 04 世界地図</td>
+<td>8章</td>
+</tr>
+<tr>
+<td>SRPG 05 物語の骨格</td>
+<td>9章</td>
+</tr>
+<tr>
+<td>SRPG 06 全体の筋</td>
+<td>10章</td>
+</tr>
+<tr>
+<td>SRPG 07 序盤の設計</td>
+<td>11章</td>
+</tr>
+<tr>
+<td>SRPG 08 ゲームシステムとクラス</td>
+<td>12章と13章</td>
+</tr>
+<tr>
+<td>SRPG 09 未決事項</td>
+<td>14章。チェックボックスのまま入れます</td>
+</tr>
+<tr>
+<td>SRPG 10 キャラシートの項目</td>
+<td>15章</td>
+</tr>
+<tr>
+<td>SRPG 11 制作の土台と置き場所</td>
+<td>16章・17章・保存先ルール・18章</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>正本はこのファイルのままです。</strong> タニメモ側は写しなので、スマホで書き足した分はPCで作業するときにこちらへ取り込みます。</p>
+<h3 id="d2-2026-08-24-に12件構成へ組み替えました">2026-08-24 に12件構成へ組み替えました</h3>
+<p><strong>タニメモ側は 2026-08-21 の9件構成のまま止まっていました。</strong> 3日ぶんの追記が写しに入っていなかったので、この日に12件へ組み替えて全件を入れ直しました。</p>
+<ul>
+<li>写し12件（<code>srpgn00</code>〜<code>srpgn11</code>）は、本番と1字ずつ突き合わせて一致を確認しています</li>
+<li>壁打ちの記録は子フォルダ <strong>「SRPG セッション記録」</strong>（<code>srpgsessroot</code>）へ移しました。id は <code>srpgs01</code>〜<code>srpgs06</code> です</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>退避元</th>
+<th>退避先</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>srpgn09</code></td>
+<td><code>srpgs01</code></td>
+<td>キャラクター設定（第1回セッション）</td>
+</tr>
+<tr>
+<td><code>srpgn10</code></td>
+<td><code>srpgs02</code></td>
+<td>キャラクター設定（第2回セッション）</td>
+</tr>
+<tr>
+<td><code>srpgn11</code></td>
+<td><code>srpgs03</code></td>
+<td>全体の筋（第2回セッション・後半）</td>
+</tr>
+<tr>
+<td><code>srpgn12</code></td>
+<td><code>srpgs04</code></td>
+<td>世界地図と序盤の設計（第2回セッション・後半2）</td>
+</tr>
+<tr>
+<td><code>srpgn13</code></td>
+<td><code>srpgs05</code></td>
+<td>引き継ぎ総覧（第2回セッション終了時点）</td>
+</tr>
+<tr>
+<td><code>srpgn14</code></td>
+<td><code>srpgs06</code></td>
+<td>QAと設定の訂正（第3回セッション）</td>
+</tr>
+</tbody>
+</table></div>
+<p>元の <code>srpgn12</code>〜<code>srpgn14</code> は写しを確認したうえでゴミ箱へ入れました（30日は復元できます）。原文は <code>セッション記録/</code> にもあります。</p>
+<h3 id="d2-運用">運用</h3>
+<ul>
+<li>生成と投入は <code>../tools/srpg-to-tanimemo.py</code>
+<ul>
+<li><code>dry</code> で分割結果の確認、<code>push</code> で本番へ送信、<code>verify</code> で本番との突き合わせ</li>
+<li><code>push</code> / <code>verify</code> は HTTP API 経由なので wrangler も Cloudflare の認証も要りません。環境変数 <code>TANIMEMO_TOKEN</code> だけ要ります</li>
+<li><code>insert</code> / <code>update</code> は SQL を出す旧経路です</li>
+<li>第2引数に id を並べると、そのメモだけを対象にできます（<code>push srpgn11</code>）</li>
+</ul></li>
+<li>メモのidは <code>srpgn00</code> から <code>srpgn11</code> で固定です。入れ直しではなく上書き更新で回せます</li>
+<li><strong><code>主要キャラ10人-デザイン候補.md</code> は入れていません。</strong> キャラがまだ未定のためで（2026-08-21 オーナー指示）。この文書は2026-08-22に <code>superseded</code> へ変えました。生きている造形の指定は <code>2026-08-21-SRPG-キャラ画像の洗い出しとプロンプト.md</code> にあります</li>
+<li><strong>上書きの前に、必ずタニメモ側の本文を読みます。</strong> 後勝ちで同期するので、読まずに流すとスマホで書いた分が消えます</li>
+<li>company の一括取り込み（<code>import-company-to-tanimemo.py</code>）からは <code>game/</code> を除外済みです。同じ内容が2件ずつ出るのを防ぐためです</li>
+</ul>
+</article>
+  </div>
+</section>
+<section class="panel" id="tab3" role="tabpanel" aria-labelledby="tab3-btn">
+  <p class="print-tag">区分なし｜SRPG-味方ユニット編成表（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d3-1-制約">1. 制約</a>
+<a class="toc-h2" href="#d3-2-編成30人">2. 編成（30人）</a></nav></details>
+    <article><h1 id="d3-srpg-味方ユニット編成表">SRPG 味方ユニット編成表</h1>
+<p>操作できるキャラクターの一覧です。章の割りは <code>2026-08-23-SRPG-章配置案.md</code> の第2版（32章90マップ）を前提にしています。<strong>まだ決定ではありません。</strong></p>
+<p>読者はオーナーと制作を進める私たちで、目的はクラスと加入章を確定させ、エディタへユニットを登録できる状態にすることです。</p>
+<p><strong>第3版で21人の名前と加入前の立場、そして全員の性別を仮で決めました</strong>（2026-08-24）。名前は7章の言語感に合わせ、平民は短く、地位のある者は長めにしてあります。<strong>人物と能力の両方を持たせました</strong>（2026-08-24 オーナー決定）。Heartium は人物だけ、久遠の彼方は能力だけで書いていたので、両方を採る形にしています（<code>2026-08-24-SRPG-参考2作のキャラ造形分析.md</code>）。「固有の強み」はクラススキルと個人スキルを数値つきで並べたものです。<strong>スキル一覧と同じ内容が入っているので、数値を変えるときは両方を直してください。</strong></p>
+<p><strong>女性は13人で43.3%です</strong>（久遠の彼方は39.7%）。画像の列は落とし、代わりに加入する理由を入れました。画像の対応は <code>2026-08-22-SRPG-キャラの役割決定.md</code> にあります。チハヤの性別は README 6章で「女性にすると大陸の血統主義と対になる」と決まっていたものを引き継ぎました。</p>
+<p><strong>第2版で17人から30人へ増やしました。</strong> ボリュームを Heartium 同等以上にするというオーナー指示（2026-08-23）を受けての変更で、あわせて出撃方式を全員出撃から出撃枠18〜20人へ戻しています。</p>
+<h2 id="d3-1-制約">1. 制約</h2>
+<p><code>README.md</code> の12章で決まっている前提を先に置きます。</p>
+<ul>
+<li><strong>総勢30人、出撃枠18〜20人。</strong> Heartium は自軍30人で出撃枠が平均5.0人・最大18人なので、盤面に出る人数はこれで上回る</li>
+<li><strong>固定成長。</strong> クラスごとに伸び値が決まる</li>
+<li><strong>追撃はスキル持ちのみ。</strong> 速さは回避と会心に効く</li>
+<li><strong>MPは血統で固定され、伸びない</strong></li>
+<li><strong>味方の錬成者はリンデだけ</strong>（兄ジークフリートは弱い錬成を持つが、実質は一人）</li>
+</ul>
+<h2 id="d3-2-編成30人">2. 編成（30人）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>名前</th>
+<th>性別</th>
+<th>クラス（初期→上級）</th>
+<th>加入</th>
+<th>人物（立場と性格）</th>
+<th>加入する理由</th>
+<th>固有の強み</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>アレン</strong></td>
+<td>男</td>
+<td>皇女の護衛 → 誓いの盾</td>
+<td>1章・帝国</td>
+<td>帝国軍の若き将校で、リンデの護衛小隊長だった。抱え込んで顔に出さない</td>
+<td>壊れていくリンデを見続けた末に、祖国ではなく彼女を選んだ主人公</td>
+<td>統率：隣接する味方の攻撃+2と守備+1／不退転：味方が隣接で守備+3、孤立で-3</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>リンデ</strong></td>
+<td>女</td>
+<td>錬成者</td>
+<td>2章・帝国</td>
+<td>帝国の第一王女で、錬成者として幽閉されていた。痛みを訴えない癖がある</td>
+<td>ヒロイン。錬成者として使い潰される前に、アレンと逃げた</td>
+<td>供魔：味方のMPを回復。自分のHP上限が削れる（アレン隣接なら削れない）</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>クルト</strong></td>
+<td>男</td>
+<td>剣士 → 剣豪</td>
+<td>1章・帝国</td>
+<td>アレンの副長で、叩き上げの剣士。理屈より先に体が動く</td>
+<td>アレンの副長として小隊ごと付いてきた。理由は忠義ではなく、隊長を信じたから</td>
+<td>連撃：80%の威力で2回攻撃（任意発動）／先勝：自分から攻撃で攻撃+2</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>ハンナ</strong></td>
+<td>女</td>
+<td>斧兵 → 戦士</td>
+<td>1章・帝国</td>
+<td>小隊の斧兵。鍛冶屋の娘で腕力があり、口より手が先に出る</td>
+<td>小隊の斧兵として上官の判断に従った。鍛冶屋の娘なので武器の話が通じる</td>
+<td>剛撃：攻撃+4、次のターン守備-3／孤狼：周囲4マスに味方なしで攻撃+4</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>ベルント</strong></td>
+<td>男</td>
+<td>槍兵 → 槍騎兵</td>
+<td>1章・帝国</td>
+<td>小隊の最古参で、防陣を組ませたら右に出る者がない。若手の失敗に寛容</td>
+<td>小隊の最古参。若い隊長を放っておけずに付いてきた</td>
+<td>盾壱：物理20%軽減／密集陣形：隣接する味方の守備+2／不動：動かねば守備+4</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>ヨナス</strong></td>
+<td>男</td>
+<td>弓兵 → 狙撃手</td>
+<td>1章・帝国</td>
+<td>小隊の狙撃手で、狩人上がりの軍歴3年。無口で的の話しかしない</td>
+<td>小隊の狙撃手。軍より狩りのほうが性に合うと言って離脱に加わった</td>
+<td>狙撃：射程+1、そのターン移動不可／雨宿：弓から受けるダメージ半減</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>グレーテ</strong></td>
+<td>女</td>
+<td>僧侶 → 司祭</td>
+<td>1章・帝国</td>
+<td>帝国軍の従軍僧。傷を診てきた分だけ人を疑わない</td>
+<td>従軍僧。傷を診てきた相手を見捨てられなかった</td>
+<td>治癒：隣接する味方のHPを毎ターン5回復／信仰：回復量+5</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>ボリス</strong></td>
+<td>男</td>
+<td>騎馬 → 未定</td>
+<td>4章・東</td>
+<td>ザヴィエラの草原で馬を追っていた牧夫。軍属ではなく、規律より勘で動く</td>
+<td>草原で追われる一行を匿った。帝国のやり方に腹を立てて同行を決めた</td>
+<td>再動：行動後も移動（距離は半分）／脱兎：周囲3マスに味方なしで回避+15</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>ヤナ</strong></td>
+<td>女</td>
+<td>魔道士 → 賢者</td>
+<td>4章・東</td>
+<td>ザヴィエラの魔法学びで、まだ免状を持たない。知りたがりで手が早い</td>
+<td>リンデの錬成を見て興味を持った。学びのために付いてくる</td>
+<td>詠唱：魔法の威力2倍、MP消費も2倍／魔散：魔法ダメージ半減</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>スヴェン</strong></td>
+<td>男</td>
+<td>飛行 → 未定</td>
+<td>5章・北</td>
+<td>ヨルヴィクの山岳斥候で飛竜を駆る。高いところからものを言う</td>
+<td>北の山岳で道案内をした縁。追撃隊が領内へ入ったことに怒っている</td>
+<td>透過：敵をすり抜けて移動／立体：飛行でも地形効果を受けられる</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>マルコ</strong></td>
+<td>男</td>
+<td>弓兵 → 狙撃手</td>
+<td>7章・盟主国</td>
+<td>アウレリアの国境警備隊。任務に忠実で、余計なことを喋らない</td>
+<td>盟主国が保護を決め、護衛として付けられた</td>
+<td>狙撃：射程+1、移動不可／強弓：自分から攻撃するとき射程+1</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>キアラ</strong></td>
+<td>女</td>
+<td>僧侶 → 司祭</td>
+<td>7章・盟主国</td>
+<td>アウレリアの修道院の癒し手。誰にでも同じ口調で話す</td>
+<td>修道院からの派遣。リンデの消耗を見て、帰らずに残ると決めた</td>
+<td>治癒：毎ターン5回復／癒手：回復量が（基礎値＋魔力）になる</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>ヴァレリオ</strong></td>
+<td>男</td>
+<td>剣士 → 騎士</td>
+<td>8章・盟主国</td>
+<td>アウレリア騎士団の正規騎士で、名門の三男。作法にうるさい</td>
+<td>騎士団からの正式な護衛。命令で来たが、途中から自分の意志に変わる</td>
+<td>盾弐：物理33%軽減／庇う：隣接する味方の代わりに攻撃を受ける</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>ジーノ</strong></td>
+<td>男</td>
+<td>斧兵 → 戦士</td>
+<td>9章・盟主国</td>
+<td>アウレリア国境の砦を守っていた守備隊長。持ち場を離れない</td>
+<td>砦が落ちる場に居合わせて生き残り、行き場を失って合流した</td>
+<td>剛撃：攻撃+4、次のターン守備-3／亀甲：周囲4マスに味方なしで攻守+2</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>グンナル</strong></td>
+<td>男</td>
+<td>槍兵 → 槍騎兵</td>
+<td>10章・北</td>
+<td>ヨルヴィク出身の傭兵。金の話から入るが、情には弱い</td>
+<td>金で雇われた傭兵。リンデの痛みを間近で見て情が移った</td>
+<td>盾壱：物理20%軽減／金の亡者：敵を倒すたび攻撃+1（上限+5）</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>サフィラ</strong></td>
+<td>女</td>
+<td>魔道士 → 賢者</td>
+<td>14章・南</td>
+<td>カディーシュの神殿魔道士だったが、儀式を見て信仰が揺らいだ。迷いを口に出す</td>
+<td>南の儀式を見て信仰が揺らいだ。一行を逃がし、自分も国を出た</td>
+<td>詠唱：威力2倍、MP消費2倍／静謐：敵に隣接されていないとき魔力+3</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>ファウスト</strong></td>
+<td>男</td>
+<td>斧兵 → 戦士</td>
+<td>16章・盟主国</td>
+<td>ルチアーノの副官。将が砕かれる場に居合わせてから、笑わなくなった</td>
+<td>ルチアーノが砕かれる場に居合わせた。報復のために付いてくる</td>
+<td>剛撃：攻撃+4、次のターン守備-3／報復：反撃時のダメージ+3</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>ドラガン</strong></td>
+<td>男</td>
+<td>無銘使い</td>
+<td>18章・東</td>
+<td>ザヴィエラの武器商人上がりで、無銘を扱う目を持つ。値段の話が長い</td>
+<td>無銘武器の価値を認めた商人。売るためではなく使うために来た</td>
+<td>持ち替え：武器を3本まで持ち替え、MPを消費しない／繊細：武器の使用回数が減らない</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>ミロスラヴァ</strong></td>
+<td>女</td>
+<td>魔道士 → 賢者</td>
+<td>18章・東</td>
+<td>ザヴィエラ軍から派遣された、魔法研究の第一人者。実験を優先する</td>
+<td>東軍から正式に派遣された。貫通の技法の研究が目的である</td>
+<td>詠唱：威力2倍、MP消費2倍／是空：相手の発動スキルを無効にする</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>シグリ</strong></td>
+<td>女</td>
+<td>弓兵 → 狙撃手</td>
+<td>19章・北</td>
+<td>ヨルヴィクの狩人で、山を庭のように歩く。人より獣に詳しい</td>
+<td>北の狩人。山で凍えかけた一行を助けた縁で加わった</td>
+<td>狙撃：射程+1、移動不可／野伏：地形効果が150%になる</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>ビョルン</strong></td>
+<td>男</td>
+<td>槍兵 → 槍騎兵</td>
+<td>19章・北</td>
+<td>ヨルヴィクの氏族の戦士で、隘路を塞ぐ役を担う。一度決めたら動かない</td>
+<td>氏族の戦士。北が帝国と戦うと決めたので送り出された</td>
+<td>盾壱：物理20%軽減／密集陣形：隣接する味方の守備+2／鉄壁：1ターン物理半減（1マップ2回）</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>ラインハルト</strong></td>
+<td>男</td>
+<td>剣士 → 剣豪</td>
+<td>20章・帝国</td>
+<td>帝国軍の元中隊長で、アレンの元同僚。皮肉が多いが筋は通す</td>
+<td>帝国軍の中隊長だが、首都でアレンに寝返る。元同僚として一部始終を知っていた</td>
+<td>連撃：80%威力で2回攻撃／虎伏：HP40%以下で必ず先制攻撃を取る</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>ジークフリート</strong></td>
+<td>男</td>
+<td>帝国の剣</td>
+<td>21章・帝国</td>
+<td>帝国の第一王子で、錬成を持たず戦闘に特化した。妹の前でだけ口数が増える</td>
+<td>妹を守るために帝国を捨てた兄。錬成を持たない立場だからこそ動けた</td>
+<td>帝国の剣（中身は未決）／覇気：6マス以内の敵の攻撃力-2</td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>チハヤ</strong></td>
+<td>女</td>
+<td>和の武人 → 未定</td>
+<td>24章・和</td>
+<td>ヤシマの武人で、貫通の技法を継ぐ者。大陸の血統主義を意に介さない</td>
+<td>ヤシマの武人。技法を伝えるために海を渡って同行する</td>
+<td>貫通の技法：軍勢のバリアを削れる。守備を50%無視／見切：攻撃を必ず回避（1マップ3回）</td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>トキ</strong></td>
+<td>女</td>
+<td>剣士 → 剣豪</td>
+<td>25章・和</td>
+<td>ヤシマの隠密で、影から動く。必要なこと以外は言わない</td>
+<td>ヤシマの隠密。チハヤの護衛として付けられた</td>
+<td>連撃：80%威力で2回攻撃／潜伏：敵に狙われにくくなる</td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>ウツロ</strong></td>
+<td>男</td>
+<td>魔力喰い</td>
+<td>25章・和</td>
+<td>ヤシマの流れ者で、魔力を喰う技を持つ。素性を語らない</td>
+<td>魔力を喰う技を買われて雇われた流れ者。動機は金だけではない</td>
+<td>吸魔：相手のMPを奪い自分のHPが5減る／渇望：相手のMPが多いほど与ダメージ+（最大+6）</td>
+</tr>
+<tr>
+<td>27</td>
+<td><strong>アヤ</strong></td>
+<td>女</td>
+<td>伝承者 → 未定</td>
+<td>27章・和</td>
+<td>ヤシマの伝承者。技法を大陸へ広める使命を負い、人を育てるのが速い</td>
+<td>伝承者。技法を大陸へ広めるという使命を負っている</td>
+<td>伝授：隣接する味方に貫通の技法を1ターン与える（その間は攻撃できない）／伝承：隣接する味方の経験値+50%</td>
+</tr>
+<tr>
+<td>28</td>
+<td><strong>アルベルト</strong></td>
+<td>男</td>
+<td>騎馬 → 未定</td>
+<td>29章・帝国</td>
+<td>帝国軍の元将軍。敗残兵をまとめる器量があり、負けを認めるのも早い</td>
+<td>帝国の元将軍が敗残兵をまとめて合流する。帝国が倒れた後の再集結の象徴になる</td>
+<td>再動：行動後も移動（距離は半分）／采配：4マス以内の味方の命中+10</td>
+</tr>
+<tr>
+<td>29</td>
+<td><strong>ヘルガ</strong></td>
+<td>女</td>
+<td>飛行 → 未定</td>
+<td>30章・北</td>
+<td>ヨルヴィクの伝令で、各国を飛び回っていた。誰とでも話せる</td>
+<td>各国の伝令。集結した軍の連絡役として送られた</td>
+<td>透過：敵をすり抜けて移動／伝令：移動力+2、攻撃力-3</td>
+</tr>
+<tr>
+<td>30</td>
+<td><strong>エマ</strong></td>
+<td>女</td>
+<td>暗殺者（細身剣）</td>
+<td>未決・帝国</td>
+<td>帝国の処刑部隊の隊長で、タイマンでは最強格。感情を見せない</td>
+<td>帝国の処刑部隊の隊長で、<strong>加入するかどうかも含めて未決</strong></td>
+<td>暗殺：相手の守備を70%無視、自分の守備は常に0／窮鼠：周囲5マスに味方なしで会心率+25%</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+  </div>
+</section>
+<section class="panel" id="tab4" role="tabpanel" aria-labelledby="tab4-btn">
+  <p class="print-tag">区分なし｜SRPG-スキル一覧（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d4-1-設計の原則">1. 設計の原則</a>
+<a class="toc-h2" href="#d4-2-クラススキル">2. クラススキル</a>
+<a class="toc-h3" href="#d4-前衛">前衛</a>
+<a class="toc-h3" href="#d4-後衛">後衛</a>
+<a class="toc-h3" href="#d4-機動">機動</a>
+<a class="toc-h3" href="#d4-特殊">特殊</a>
+<a class="toc-h2" href="#d4-3-個人スキル30人">3. 個人スキル（30人）</a>
+<a class="toc-h2" href="#d4-4-習得スキルラインナップ案">4. 習得スキル（ラインナップ案）</a>
+<a class="toc-h3" href="#d4-攻めの系統">攻めの系統</a>
+<a class="toc-h3" href="#d4-守りの系統">守りの系統</a>
+<a class="toc-h3" href="#d4-動きの系統">動きの系統</a>
+<a class="toc-h3" href="#d4-資源の系統">資源の系統</a>
+<a class="toc-h3" href="#d4-育ちの系統">育ちの系統</a>
+<a class="toc-h2" href="#d4-5-判断が要ること8件">5. 判断が要ること（8件）</a>
+<a class="toc-h2" href="#d4-6-参考2作との関係">6. 参考2作との関係</a>
+<a class="toc-h2" href="#d4-7-関連ファイル">7. 関連ファイル</a></nav></details>
+    <article><h1 id="d4-srpg-スキル一覧第1版">SRPG スキル一覧（第1版）</h1>
+<p>キャラクターの差別化をスキルで作るという方針（2026-08-24 決定）を受けて、骨格を組みました。<strong>まだ決定ではありません。</strong></p>
+<p>読者はオーナーと制作を進める私たちで、目的はクラスと個人の性格を確定させ、エディタへ登録できる状態にすることです。</p>
+<h2 id="d4-1-設計の原則">1. 設計の原則</h2>
+<p><code>桜井政博氏の設計原則.md</code> と <code>TS氏の設計原則.md</code> を当てたうえで、次の形にしました。</p>
+<p><strong>3層で持たせます</strong>（2026-08-24 決定）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>中身</th>
+<th>効き方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>クラススキル</td>
+<td>そのクラス全員が持つ。動き方の型を決める</td>
+<td>常に効く</td>
+</tr>
+<tr>
+<td>個人スキル</td>
+<td>キャラごとに1〜2個。尖りを作る</td>
+<td>常に効く</td>
+</tr>
+<tr>
+<td>習得スキル</td>
+<td>後から手に入れて覚える</td>
+<td>枠制（枠数は未決）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>発動の型は4つです</strong>（位置が条件の常時型／HPが条件の常時型／任意発動／回数制）。確率発動も使えますが、TS氏の T-09（スキルは運じゃおもろくないので任意発動）に沿って控えめにします。</p>
+<p><strong>盤面に乗るスキルの総量に注意します。</strong> 出撃18〜20人が1人あたり5〜6個（クラス1〜2＋個人1＋習得3）を持つと、盤面に90〜120個が同時に乗ります。敵側のスキルはまだ数えていません。桜井原則 S-A6（ゲーム性が上がれば一般性が下がる）に照らして、<strong>マップを作るたびに総量を点検します。</strong></p>
+<p><strong>強いスキルには代償を付けます</strong>（TS氏の手法。久遠のステート83個が下敷き）。効果を弱めるのではなく、使ったあとに不利を背負う形にすると、効果を派手なまま出せます。</p>
+<h2 id="d4-2-クラススキル">2. クラススキル</h2>
+<p>味方が使うクラスは17種です。重装クラスは無いので、<strong>盾系は槍兵に置きました</strong>。</p>
+<h3 id="d4-前衛">前衛</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>皇女の護衛（アレン）</td>
+<td><strong>統率</strong></td>
+<td>隣接する味方の攻撃力+2、守備+1</td>
+<td>なし。主人公が前に出る理由になる</td>
+</tr>
+<tr>
+<td>剣士 → 剣豪</td>
+<td><strong>連撃</strong></td>
+<td>80%の威力で2回攻撃（任意発動）</td>
+<td>発動したターンは回避-10</td>
+</tr>
+<tr>
+<td>剣士 → 騎士</td>
+<td><strong>盾弐</strong></td>
+<td>物理ダメージを33%軽減</td>
+<td>なし（守りに寄せたクラスチェンジのため）</td>
+</tr>
+<tr>
+<td>槍兵 → 槍騎兵</td>
+<td><strong>盾壱</strong></td>
+<td>物理ダメージを20%軽減</td>
+<td>なし</td>
+</tr>
+<tr>
+<td>槍兵 → 槍騎兵</td>
+<td><strong>密集陣形</strong></td>
+<td>隣接する味方の守備+2</td>
+<td>自分が動くと解ける</td>
+</tr>
+<tr>
+<td>斧兵 → 戦士</td>
+<td><strong>剛撃</strong></td>
+<td>攻撃力+4（任意発動）</td>
+<td>次のターン、自分の守備-3</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-後衛">後衛</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弓兵 → 狙撃手</td>
+<td><strong>狙撃</strong></td>
+<td>射程+1（任意発動）</td>
+<td>そのターンは移動できない</td>
+</tr>
+<tr>
+<td>魔道士 → 賢者</td>
+<td><strong>詠唱</strong></td>
+<td>魔法の威力2倍（任意発動）</td>
+<td>MP消費が2倍になる</td>
+</tr>
+<tr>
+<td>僧侶 → 司祭</td>
+<td><strong>治癒</strong></td>
+<td>隣接する味方のHPを毎ターン5回復</td>
+<td>なし</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-機動">機動</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>騎馬</td>
+<td><strong>再動</strong></td>
+<td>行動後も移動できる</td>
+<td>再移動の距離は移動力の半分</td>
+</tr>
+<tr>
+<td>飛行</td>
+<td><strong>透過</strong></td>
+<td>敵をすり抜けて移動できる</td>
+<td>地形効果を受けられない（標準どおり）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-特殊">特殊</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錬成者（リンデ）</td>
+<td><strong>供魔</strong></td>
+<td>味方のMPを回復する</td>
+<td>自分のHP上限が削れる（アレン隣接なら削れず、デバフのみ）</td>
+</tr>
+<tr>
+<td>無銘使い</td>
+<td><strong>持ち替え</strong></td>
+<td>武器を3本まで持ち替えられる。MPを消費しない</td>
+<td>無銘武器なので威力が低い</td>
+</tr>
+<tr>
+<td>魔力喰い</td>
+<td><strong>吸魔</strong></td>
+<td>攻撃した相手のMPを奪って自分に足す</td>
+<td>自分のHPが5減る</td>
+</tr>
+<tr>
+<td>和の武人（チハヤ）</td>
+<td><strong>貫通の技法</strong></td>
+<td>軍勢のバリアを削れる。相手の守備を50%無視</td>
+<td>なし。終盤の要になる</td>
+</tr>
+<tr>
+<td>伝承者（アヤ）</td>
+<td><strong>伝授</strong></td>
+<td>隣接する味方に貫通の技法を1ターン与える</td>
+<td>与えている間、自分は攻撃できない</td>
+</tr>
+<tr>
+<td>帝国の剣（ジークフリート）</td>
+<td><strong>未決</strong></td>
+<td>錬成を持たず戦闘に特化する設定だけがある</td>
+<td>未決</td>
+</tr>
+<tr>
+<td>暗殺者（エマ）</td>
+<td><strong>暗殺</strong></td>
+<td>相手の守備を70%無視</td>
+<td>自分の守備が常に0</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d4-3-個人スキル30人">3. 個人スキル（30人）</h2>
+<p>キャラごとの尖りです。<strong>名前と加入前の立場は <code>2026-08-23-SRPG-味方ユニット編成表.md</code> の第3版で仮決めしました</strong>（2026-08-24）。位置とHPを条件にしたものを多めにしています。 リスクの源を位置取りに置く方針（2026-08-24 決定）と噛み合わせるためです。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>名前</th>
+<th>個人スキル</th>
+<th>効果と代償</th>
+<th>一言で言うと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>アレン</td>
+<td><strong>不退転</strong></td>
+<td>味方が隣接している間は守備+3、1人もいないと-3</td>
+<td>仲間と並ぶほど堅い</td>
+</tr>
+<tr>
+<td>2</td>
+<td>リンデ</td>
+<td><strong>共鳴</strong></td>
+<td>アレンと隣接している間、供魔の消耗が半分</td>
+<td>主人公の隣でだけ本領が出る</td>
+</tr>
+<tr>
+<td>3</td>
+<td>クルト</td>
+<td><strong>先勝</strong></td>
+<td>自分から攻撃したとき攻撃力+2</td>
+<td>先に仕掛ければ強いが、受けに回ると並</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ハンナ</td>
+<td><strong>孤狼</strong></td>
+<td>周囲4マスに味方がいないとき攻撃力+4</td>
+<td>一人で突っ込むほど火力が出る</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ベルント</td>
+<td><strong>不動</strong></td>
+<td>移動しなかったターン、守備+4</td>
+<td>動かないことが強さになる</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ヨナス</td>
+<td><strong>雨宿</strong></td>
+<td>弓から受けるダメージを半減</td>
+<td>弓兵に強い弓兵</td>
+</tr>
+<tr>
+<td>7</td>
+<td>グレーテ</td>
+<td><strong>信仰</strong></td>
+<td>回復量+5</td>
+<td>回復に振り切った僧</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ボリス</td>
+<td><strong>脱兎</strong></td>
+<td>周囲3マスに味方がいないとき回避+15</td>
+<td>単騎で駆けるほど当たらない</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ヤナ</td>
+<td><strong>魔散</strong></td>
+<td>魔法ダメージを半減</td>
+<td>魔法使い殺し</td>
+</tr>
+<tr>
+<td>10</td>
+<td>スヴェン</td>
+<td><strong>立体</strong></td>
+<td>飛行でも地形効果を受けられる</td>
+<td>空を飛びながら森に隠れる</td>
+</tr>
+<tr>
+<td>11</td>
+<td>マルコ</td>
+<td><strong>強弓</strong></td>
+<td>自分から攻撃するとき射程+1</td>
+<td>遠くから一方的に撃つ</td>
+</tr>
+<tr>
+<td>12</td>
+<td>キアラ</td>
+<td><strong>癒手</strong></td>
+<td>回復量が（基礎値＋魔力）になる</td>
+<td>育つほど回復が伸びる</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ヴァレリオ</td>
+<td><strong>庇う</strong></td>
+<td>隣接する味方の代わりに攻撃を受ける</td>
+<td>誰かの盾になる</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ジーノ</td>
+<td><strong>亀甲</strong></td>
+<td>周囲4マスに味方がいないとき攻守+2</td>
+<td>孤立しても崩れない</td>
+</tr>
+<tr>
+<td>15</td>
+<td>グンナル</td>
+<td><strong>金の亡者</strong></td>
+<td>敵を倒すたび攻撃力+1（そのマップの間、上限+5）</td>
+<td>倒すほど強くなる</td>
+</tr>
+<tr>
+<td>16</td>
+<td>サフィラ</td>
+<td><strong>静謐</strong></td>
+<td>敵に隣接されていないとき魔力+3</td>
+<td>距離を保つほど強い魔道士</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ファウスト</td>
+<td><strong>報復</strong></td>
+<td>反撃時のダメージ+3</td>
+<td>殴られてから返す</td>
+</tr>
+<tr>
+<td>18</td>
+<td>ドラガン</td>
+<td><strong>繊細</strong></td>
+<td>武器の使用回数が減らない</td>
+<td>無銘を使い潰さない</td>
+</tr>
+<tr>
+<td>19</td>
+<td>ミロスラヴァ</td>
+<td><strong>是空</strong></td>
+<td>相手の発動スキルを無効にする</td>
+<td>スキル持ちに強い</td>
+</tr>
+<tr>
+<td>20</td>
+<td>シグリ</td>
+<td><strong>野伏</strong></td>
+<td>地形効果が150%になる</td>
+<td>山と森で化ける</td>
+</tr>
+<tr>
+<td>21</td>
+<td>ビョルン</td>
+<td><strong>鉄壁</strong></td>
+<td>1ターンの間、物理ダメージを半減（1マップ2回）</td>
+<td>ここぞで固まる</td>
+</tr>
+<tr>
+<td>22</td>
+<td>ラインハルト</td>
+<td><strong>虎伏</strong></td>
+<td>HP40%以下のとき、必ず先制攻撃を取る</td>
+<td>追い詰めると危ない</td>
+</tr>
+<tr>
+<td>23</td>
+<td>ジークフリート</td>
+<td><strong>覇気</strong></td>
+<td>6マス以内の敵の攻撃力-2</td>
+<td>立っているだけで敵が弱る</td>
+</tr>
+<tr>
+<td>24</td>
+<td>チハヤ</td>
+<td><strong>見切</strong></td>
+<td>攻撃を必ず回避する（1マップ3回）</td>
+<td>3回だけ無敵</td>
+</tr>
+<tr>
+<td>25</td>
+<td>トキ</td>
+<td><strong>潜伏</strong></td>
+<td>敵に狙われにくくなる</td>
+<td>前に出ても集中されない</td>
+</tr>
+<tr>
+<td>26</td>
+<td>ウツロ</td>
+<td><strong>渇望</strong></td>
+<td>相手のMPが多いほど与ダメージ+（最大+6）</td>
+<td>MP満タンの敵に刺さる</td>
+</tr>
+<tr>
+<td>27</td>
+<td>アヤ</td>
+<td><strong>伝承</strong></td>
+<td>隣接する味方の経験値+50%</td>
+<td>育てたい味方を隣に置く</td>
+</tr>
+<tr>
+<td>28</td>
+<td>アルベルト</td>
+<td><strong>采配</strong></td>
+<td>4マス以内の味方の命中+10</td>
+<td>束ねると全体が当たる</td>
+</tr>
+<tr>
+<td>29</td>
+<td>ヘルガ</td>
+<td><strong>伝令</strong></td>
+<td>移動力+2だが攻撃力-3</td>
+<td>戦わずに動き回る</td>
+</tr>
+<tr>
+<td>30</td>
+<td>エマ</td>
+<td><strong>窮鼠</strong></td>
+<td>周囲5マスに味方がいないとき会心率+25%</td>
+<td>一人のとき急所を突く</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d4-4-習得スキルラインナップ案">4. 習得スキル（ラインナップ案）</h2>
+<p><strong>入手経路は3つすべて使います</strong>（2026-08-24 決定）。章クリアの報酬、マップ内の配置、レベルでの自動習得。</p>
+<p>枠制なので、覚えたものから選んでセットします。<strong>枠数は未決です</strong>（3個を想定）。</p>
+<h3 id="d4-攻めの系統">攻めの系統</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>鎧通</strong></td>
+<td>相手の守備を50%無視</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><strong>月光</strong></td>
+<td>相手の守備を完全に無視</td>
+<td>使ったターン、自分の守備が0になる</td>
+</tr>
+<tr>
+<td><strong>必殺</strong></td>
+<td>会心を確定で出す（1マップ1回）</td>
+<td>使用後、HPが半分になる</td>
+</tr>
+<tr>
+<td><strong>追撃</strong></td>
+<td>速さが相手より4高ければ2回攻撃</td>
+<td>TS氏が「無双の原因。殴る回数＝味方の数で十分」として否定した機能なので（T-06）、<strong>持たせる人数を絞る</strong></td>
+</tr>
+<tr>
+<td><strong>死闘</strong></td>
+<td>与ダメージ+5、被ダメージ+5</td>
+<td>諸刃</td>
+</tr>
+<tr>
+<td><strong>特攻</strong></td>
+<td>攻撃力2倍（1マップ1回）</td>
+<td>使用後2ターン、行動できない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-守りの系統">守りの系統</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>盾壱 / 盾弐 / 盾参</strong></td>
+<td>物理ダメージを20% / 33% / 50%軽減</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><strong>魔空</strong></td>
+<td>魔法ダメージを半減</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><strong>根性</strong></td>
+<td>致命傷を受けてもHP1で残る（1マップ1回）</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><strong>障壁</strong></td>
+<td>1ターンの間ダメージ半減（任意発動・1マップ2回）</td>
+<td>発動したターンは攻撃できない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-動きの系統">動きの系統</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>駆歩</strong></td>
+<td>移動力+2</td>
+<td>守備-2</td>
+</tr>
+<tr>
+<td><strong>踏破</strong></td>
+<td>地形の移動コストを無視</td>
+<td>地形効果も受けられない</td>
+</tr>
+<tr>
+<td><strong>強襲</strong></td>
+<td>敵ターンでも先制攻撃を取る（1マップ1回）</td>
+<td>なし</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-資源の系統">資源の系統</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>節約</strong></td>
+<td>MP消費が2割減る</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><strong>瞑想</strong></td>
+<td>待機するとMPが3回復する</td>
+<td>そのターンは攻撃も移動もできない</td>
+</tr>
+<tr>
+<td><strong>献身</strong></td>
+<td>隣接する味方にMPを2渡す</td>
+<td>自分のMPが3減る</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d4-育ちの系統">育ちの系統</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>スキル</th>
+<th>効果</th>
+<th>代償</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>努力 / 秀才 / 天才</strong></td>
+<td>経験値を125% / 150% / 200%獲得</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><strong>不屈</strong></td>
+<td>戦闘以外の行動でも経験値が入る</td>
+<td>なし。TS氏の T-17 と T-18 に沿う</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d4-5-判断が要ること8件">5. 判断が要ること（8件）</h2>
+<ol type="1">
+<li><strong>習得スキルの枠数</strong>（3個を想定したが未決）</li>
+<li><strong>スキルがMPを消費するか</strong>（久遠は消費する。うちはMPが物語と直結しているので、消費させると供魔の重みが増す）</li>
+<li><strong>ジークフリートのクラススキル</strong>（帝国の剣。中身が未決のまま）</li>
+<li><strong>追撃を誰に持たせるか</strong>（TS氏が「無双の原因」として否定した機能。人数を絞る前提だが、何人にするか）</li>
+<li><strong>敵側のスキル</strong>（この一覧は味方だけ。敵の隊長や武器砕きが持つスキルは別に作る）</li>
+<li><strong>エマの加入章</strong>（編成表でも未決。暗殺者クラスの扱いに関わる）</li>
+<li><strong>ルシェイン（聖騎士団長）を味方に入れるか</strong>（入れるなら31人目のクラススキルが要る）</li>
+<li><strong>代償の重さ</strong>（実装して触るまで正しさが分からない。数値は仮）</li>
+</ol>
+<h2 id="d4-6-参考2作との関係">6. 参考2作との関係</h2>
+<p>流用したものと、うちで作ったものを分けます。</p>
+<p><strong>参考2作から流用</strong>（35件）：連撃 / 盾壱・弐・参 / 鎧通 / 月光 / 庇う / 雨宿 / 孤狼 / 亀甲 / 脱兎 / 窮鼠 / 虎伏 / 密集陣形 / 再動 / 透過 / 立体 / 野伏 / 繊細 / 是空 / 潜伏 / 見切 / 根性 / 障壁 / 必殺 / 追撃 / 死闘 / 強襲 / 努力・秀才・天才 / 癒手 / 信仰 / 報復 / 先勝 / 采配 / 鉄壁 / 魔散・魔空</p>
+<p><strong>うちで作ったもの</strong>（28件）：統率 / 剛撃 / 狙撃 / 詠唱 / 治癒 / 供魔 / 持ち替え / 吸魔 / 貫通の技法 / 伝授 / 暗殺 / 不退転 / 共鳴 / 不動 / 強弓 / 金の亡者 / 静謐 / 渇望 / 伝承 / 伝令 / 覇気 / 特攻 / 駆歩 / 踏破 / 節約 / 瞑想 / 献身 / 不屈</p>
+<p><strong>MPに絡むスキル（節約・瞑想・献身・吸魔・渇望・供魔・共鳴）が、うちの独自性の芯になります。</strong> Heartium にMPは無く、久遠にはありますが供魔のような代償の仕組みは持ちません。</p>
+<h2 id="d4-7-関連ファイル">7. 関連ファイル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>関係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>決定の正本で、12章のシステムと13章のクラス構成が前提になる</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-味方ユニット編成表.md</code></td>
+<td>30人の名前とクラスの出どころ</td>
+</tr>
+<tr>
+<td><code>桜井政博氏の設計原則.md</code></td>
+<td>S-D3（長所短所）と S-D5（一言の見出し）を当てた</td>
+</tr>
+<tr>
+<td><code>TS氏の設計原則.md</code></td>
+<td>T-06（追撃）と T-09（任意発動）と T-17（経験値）を当てた</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+  </div>
+</section>
+<section class="panel" id="tab5" role="tabpanel" aria-labelledby="tab5-btn">
+  <p class="print-tag">区分なし｜SRPG-クラス構成案（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d5-1-なぜ増やすか">1. なぜ増やすか</a>
+<a class="toc-h2" href="#d5-2-使える素材の在庫">2. 使える素材の在庫</a>
+<a class="toc-h2" href="#d5-3-武器種heartium-に合わせる2026-08-25-決定">3. 武器種（Heartium に合わせる。2026-08-25 決定）</a>
+<a class="toc-h2" href="#d5-4-味方のクラス構成案36種">4. 味方のクラス構成案（36種）</a>
+<a class="toc-h3" href="#d5-剣系">剣系</a>
+<a class="toc-h3" href="#d5-槍系と斧系">槍系と斧系</a>
+<a class="toc-h3" href="#d5-弓系">弓系</a>
+<a class="toc-h3" href="#d5-魔道系と僧侶系">魔道系と僧侶系</a>
+<a class="toc-h3" href="#d5-重装系新設">重装系（新設）</a>
+<a class="toc-h3" href="#d5-騎馬系">騎馬系</a>
+<a class="toc-h3" href="#d5-飛行系と特殊系">飛行系と特殊系</a>
+<a class="toc-h2" href="#d5-5-敵のクラス魔物系16種">5. 敵のクラス（魔物系16種）</a>
+<a class="toc-h2" href="#d5-6-数の見込み">6. 数の見込み</a>
+<a class="toc-h2" href="#d5-7-決まったこと2026-08-25と残る判断">7. 決まったこと（2026-08-25）と、残る判断</a>
+<a class="toc-h3" href="#d5-3の中身">3の中身</a>
+<a class="toc-h3" href="#d5-4の該当者">4の該当者</a>
+<a class="toc-h3" href="#d5-5が決められない理由">5が決められない理由</a>
+<a class="toc-h2" href="#d5-8-関連ファイル">8. 関連ファイル</a></nav></details>
+    <article><h1 id="d5-srpg-クラス構成案第1版">SRPG クラス構成案（第1版）</h1>
+<p>クラスが少なすぎるという指摘を受けて、配布素材の在庫を調べたうえで組み直しました。<strong>まだ決定ではありません。</strong></p>
+<h2 id="d5-1-なぜ増やすか">1. なぜ増やすか</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>クラス数（重複を除く）</th>
+<th>自軍</th>
+<th>1人あたり</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heartium</td>
+<td>111種</td>
+<td>30人</td>
+<td>3.7</td>
+</tr>
+<tr>
+<td>久遠の彼方</td>
+<td>235種</td>
+<td>66人</td>
+<td>3.6</td>
+</tr>
+<tr>
+<td><strong>うちの現状</strong></td>
+<td><strong>24種</strong></td>
+<td>30人</td>
+<td><strong>0.8</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>同じ自軍30人でも Heartium は111種を持っています。</strong> うちは弓兵3人（ヨナス・マルコ・シグリ）が全員「弓兵→狙撃手」で、同じ武器種の中に差がありません。</p>
+<p>Heartium は重装だけで9種（アーマーナイト / ライトアーマー / ガーディアン / ジェネラル / アークジェネラル / ジェネラルアーマー / シェルナイト / インペリアルガード / ボディガード）を持っています。<strong>うちには重装クラスが1つもありません。</strong></p>
+<h2 id="d5-2-使える素材の在庫">2. 使える素材の在庫</h2>
+<p>入手済みのキャラチップは619画像で、クラス名にして約90種ぶんあります。<strong>規約はすべて確認済みで、Steam販売が可能です</strong>（<code>使用素材台帳.md</code>）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>作者</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1-239</td>
+<td>アーチャー / スナイパー / レンジャー / ビショップ / プリースト / マーシナリー / ロード / 傭兵 / <strong>盾ナイト</strong> / <strong>盾パラディン</strong>（各×男女）</td>
+</tr>
+<tr>
+<td>作者名不明</td>
+<td><strong>下級ナイト / 普通ナイト / 白騎士 / 黄金騎士 / 黒騎士</strong>（各×剣斧槍×男女）／ ガーディアン剣・斧 / マージ4段階 / プリースト3段階 / シーフ / モヒカン</td>
+</tr>
+<tr>
+<td>白田生子</td>
+<td>ウィザードナイト_セイジ / マージナイト（杖・近接）/ トルバドール</td>
+</tr>
+<tr>
+<td>しば</td>
+<td>魔物16種（キメラ / グリフォン2種 / ハーピー3色 / バフォメット / パズズ / フューリー / ペイルライダー / ユニコーン2種 / ラマシュトゥ / 小悪魔3種 / アリジゴク / 怪獣）</td>
+</tr>
+</tbody>
+</table></div>
+<p>武器アイコンも揃っています。<strong>ダガー / チャクラム / ブーメラン / ボウガン / ハンマー / ナイフ / 矢</strong>。</p>
+<h2 id="d5-3-武器種heartium-に合わせる2026-08-25-決定">3. 武器種（Heartium に合わせる。2026-08-25 決定）</h2>
+<p>Heartium は14種を持っていました。</p>
+<pre><code>直接系  剣 / 剣投擲 / 槍 / 槍投擲 / 斧 / 斧投擲 / 無系列 / 必殺
+間接系  弓 / 銃
+魔法系  魔法 / 清魔法 / 濁魔法
+道具系  杖 / アイテム</code></pre>
+<p><strong>うちは11種にします。</strong> 銃は剣と魔法の世界観に合わず、清魔法と濁魔法の対立もうちの等級社会と噛み合わないためです。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>系統</th>
+<th>武器種</th>
+<th>三すくみ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接</td>
+<td>剣 / 剣投擲</td>
+<td>剣として参加</td>
+</tr>
+<tr>
+<td>直接</td>
+<td>槍 / 槍投擲</td>
+<td>槍として参加</td>
+</tr>
+<tr>
+<td>直接</td>
+<td>斧 / 斧投擲</td>
+<td>斧として参加</td>
+</tr>
+<tr>
+<td>直接</td>
+<td><strong>無銘</strong></td>
+<td><strong>外れる</strong>（Heartium の「無系列」に当たる）</td>
+</tr>
+<tr>
+<td>間接</td>
+<td>弓</td>
+<td>外れる</td>
+</tr>
+<tr>
+<td>魔法</td>
+<td>魔法</td>
+<td>外れる</td>
+</tr>
+<tr>
+<td>道具</td>
+<td>杖 / アイテム</td>
+<td>外れる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>無銘武器が三すくみの外に出るのが要点です。</strong> 無銘使い（ドラガン）は相性で不利を負わない代わりに威力が低い、という形が数値で表せます。</p>
+<p>素材の武器アイコンは次のように振り分けます。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>素材</th>
+<th>振り分け先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ダガー / ナイフ</td>
+<td>剣投擲</td>
+</tr>
+<tr>
+<td>チャクラム / ブーメラン</td>
+<td>斧投擲</td>
+</tr>
+<tr>
+<td>ボウガン</td>
+<td>弓</td>
+</tr>
+<tr>
+<td>ハンマー</td>
+<td>斧</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>国別の騎士（白騎士 / 黄金騎士 / 黒騎士）は味方に使いません</strong>（2026-08-25 決定）。敵側の見分けには使えるので、敵クラスの候補として残します。</p>
+<h2 id="d5-4-味方のクラス構成案36種">4. 味方のクラス構成案（36種）</h2>
+<h3 id="d5-剣系">剣系</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>剣士</td>
+<td>剣豪 / 騎士 / 傭兵</td>
+<td>マーシナリー（LS・SS）／傭兵／剣アニメ</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>マーシナリーの素材が LS と SS で分かれています</strong>（長剣と短剣）。武器種の細分化にそのまま使えます。</p>
+<h3 id="d5-槍系と斧系">槍系と斧系</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>槍兵</td>
+<td>槍騎兵 / 重槍兵</td>
+<td>槍アニメ／ナイト(槍)系</td>
+</tr>
+<tr>
+<td>斧兵</td>
+<td>戦士 / 山賊</td>
+<td>斧アニメ／モヒカン</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d5-弓系">弓系</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弓兵</td>
+<td>狙撃手 / 遊撃手</td>
+<td><strong>アーチャー / スナイパー / レンジャー</strong>（各×男女）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>3段階が男女とも揃っている唯一の系統です。</strong> 弓兵3人の差はここで付けられます。</p>
+<h3 id="d5-魔道系と僧侶系">魔道系と僧侶系</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>魔道士</td>
+<td>賢者 / 黒魔道士</td>
+<td>マージ少女 / 上級マージ / ダークマージ</td>
+</tr>
+<tr>
+<td>僧侶</td>
+<td>司祭 / 戦闘僧 / 司教</td>
+<td>プリースト / 上級プリースト / バトルプリースト / ビショップ</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>戦闘僧（バトルプリースト）が使えます。</strong> 回復役が前に出られる形を作れます。</p>
+<h3 id="d5-重装系新設">重装系（新設）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>重装兵</td>
+<td>守護者 / 大盾</td>
+<td><strong>盾ナイト / 盾パラディン / ガーディアン剣・斧</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>盾スキルの置き場ができます。</strong> いまは槍兵に持たせていますが、重装へ移せます。</p>
+<h3 id="d5-騎馬系">騎馬系</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>騎馬（下級ナイト）</td>
+<td>剣騎士 / 槍騎士 / 斧騎士</td>
+<td>下級ナイト → 普通ナイト（各×剣斧槍）</td>
+</tr>
+<tr>
+<td>上級の分岐</td>
+<td>白騎士 / 黄金騎士 / 黒騎士</td>
+<td>国別に分けたもので、3節を参照</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>素材だけで7段階が組めます。</strong> 騎馬系が最も層が厚くなります。</p>
+<h3 id="d5-飛行系と特殊系">飛行系と特殊系</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>クラス</th>
+<th>上級</th>
+<th>素材</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>飛行</td>
+<td>天馬 / 竜騎士</td>
+<td>グリフォン2種 / ユニコーン2種</td>
+</tr>
+<tr>
+<td>魔道騎士（新設）</td>
+<td>賢者騎士</td>
+<td>マージナイト（杖・近接）/ ウィザードナイト_セイジ</td>
+</tr>
+<tr>
+<td>吟遊詩人（新設）</td>
+<td>—</td>
+<td>トルバドール（杖）</td>
+</tr>
+<tr>
+<td>盗賊（新設）</td>
+<td>—</td>
+<td>シーフ</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d5-5-敵のクラス魔物系16種">5. 敵のクラス（魔物系16種）</h2>
+<p>軍勢の兵にそのまま使えます。</p>
+<pre><code>キメラ / グランドグリフィン / ワイルドグリフィン / ハーピー（緑・黒・通常）
+バフォメット / パズズ / フューリー / ペイルライダー / ラマシュトゥ
+ユニコーン / ハイアユニコーン / 小悪魔（♂・♀・黒）/ アリジゴク / 怪獣</code></pre>
+<p><strong>軍勢は「バリアを持ち、貫通の技法がないと削れない」設定です。</strong> 見た目が人間でないほうが、その異質さが伝わります。</p>
+<p>これに武器砕き・錬成者（敵）・隊長系を足します。</p>
+<h2 id="d5-6-数の見込み">6. 数の見込み</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>区分</th>
+<th>種類数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>味方の標準クラス</td>
+<td>36</td>
+</tr>
+<tr>
+<td>個人専用クラス</td>
+<td>8（皇女の護衛／誓いの盾／錬成者／帝国の剣／無銘使い／魔力喰い／和の武人／伝承者／暗殺者）</td>
+</tr>
+<tr>
+<td>敵の魔物系</td>
+<td>16</td>
+</tr>
+<tr>
+<td>敵の人間系（武器砕き・隊長・国別騎士）</td>
+<td>10前後</td>
+</tr>
+<tr>
+<td><strong>合計</strong></td>
+<td><strong>約70種</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>現状の24種から約3倍になり、Heartium の111種の6割強に届きます。</p>
+<h2 id="d5-7-決まったこと2026-08-25と残る判断">7. 決まったこと（2026-08-25）と、残る判断</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>論点</th>
+<th>決定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>武器種の細分化</td>
+<td><strong>Heartium に合わせて11種</strong>（3節）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>国別の騎士を味方に使うか</td>
+<td><strong>使わない。</strong> 敵クラスの候補としては残す</td>
+</tr>
+<tr>
+<td>3</td>
+<td>クラスチェンジの分岐</td>
+<td><strong>久遠と Heartium に合わせる。</strong> 上級は1〜2種で、専用クラスは別枠にする</td>
+</tr>
+<tr>
+<td>4</td>
+<td>個人専用クラスを何人に</td>
+<td><strong>シナリオ上強いか特殊なキャラに与える。</strong> 現在の8人が該当する</td>
+</tr>
+<tr>
+<td>5</td>
+<td>成長率の設計</td>
+<td><strong>参考2作を見て決めたいが、データが取れなかった</strong>（下を参照）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d5-3の中身">3の中身</h3>
+<p>Heartium は「セイバー → ハイパーセイバー」を標準の上級とし、「ロードセイバー」「ノーブルランサー」のような専用クラスを別に持っています。久遠は「超◯◯」が24件、「八紘◯◯」が11件で、2系統の上級を持ちます。</p>
+<p><strong>どちらも上級は1〜2種です。</strong> うちの「剣士 → 剣豪／騎士」の形をそのまま他の系統へ広げます。</p>
+<h3 id="d5-4の該当者">4の該当者</h3>
+<p>いま専用クラスを持つ8人が、そのまま基準に当てはまります。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>キャラ</th>
+<th>クラス</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>アレン</td>
+<td>皇女の護衛 → 誓いの盾</td>
+<td>主人公</td>
+</tr>
+<tr>
+<td>リンデ</td>
+<td>錬成者</td>
+<td>唯一の味方の錬成者</td>
+</tr>
+<tr>
+<td>ジークフリート</td>
+<td>帝国の剣</td>
+<td>錬成を持たない王族</td>
+</tr>
+<tr>
+<td>チハヤ</td>
+<td>和の武人</td>
+<td>貫通の技法の師</td>
+</tr>
+<tr>
+<td>アヤ</td>
+<td>伝承者</td>
+<td>技法を広める役</td>
+</tr>
+<tr>
+<td>エマ</td>
+<td>暗殺者</td>
+<td>タイマン最強格</td>
+</tr>
+<tr>
+<td>ドラガン</td>
+<td>無銘使い</td>
+<td>MPを使わない唯一の戦い方</td>
+</tr>
+<tr>
+<td>ウツロ</td>
+<td>魔力喰い</td>
+<td>敵のMPを奪う</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>アルベルト（元将軍）が追加の候補です。</strong> 敗残兵をまとめる役なので、指揮系の専用クラスを与える余地があります。</p>
+<h3 id="d5-5が決められない理由">5が決められない理由</h3>
+<p><strong>Heartium と久遠の成長率は、抽出したデータから取れませんでした。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>調べた場所</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>06-JSON/classes.json</code></td>
+<td>クラス名と説明だけで、数値が入っていない</td>
+</tr>
+<tr>
+<td><code>06-JSON</code> の全JSON</td>
+<td>成長率やパラメータを含むものは無し</td>
+</tr>
+<tr>
+<td><code>05-データ/config.json</code></td>
+<td>38キーあるが、成長やダメージの設定は含まれない</td>
+</tr>
+<tr>
+<td><code>05-データ/project.dat</code></td>
+<td>7.3MB。ここに入っているが、独自形式で読めない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>SRPG Studio で Heartium のプロジェクトを開けば画面で見られます。</strong> 久遠の彼方は同じ手順で開けた実績があります（2026-08-23）。</p>
+<h2 id="d5-8-関連ファイル">8. 関連ファイル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>関係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>13章のクラス構成が正本。この案が通れば書き換える</td>
+</tr>
+<tr>
+<td><code>使用素材台帳.md</code></td>
+<td>素材の規約。すべてSteam販売が可能である</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-味方ユニット編成表.md</code></td>
+<td>30人のクラス割り当て</td>
+</tr>
+<tr>
+<td><code>2026-08-24-SRPG-スキル一覧.md</code></td>
+<td>クラススキルの置き場</td>
+</tr>
+<tr>
+<td><code>2026-08-24-SRPG-参考2作のキャラ造形分析.md</code></td>
+<td>参考作のクラス数の出どころ</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+  </div>
+</section>
+<section class="panel" id="tab6" role="tabpanel" aria-labelledby="tab6-btn">
+  <p class="print-tag">区分なし｜SRPG-桜井政博氏の設計原則（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d6-1-この資料の使い方">1. この資料の使い方</a>
+<a class="toc-h2" href="#d6-2-原則の一覧">2. 原則の一覧</a>
+<a class="toc-h3" href="#d6-a-ゲーム性とは何か">A. ゲーム性とは何か</a>
+<a class="toc-h3" href="#d6-b-ゲーム性以外の魅力">B. ゲーム性以外の魅力</a>
+<a class="toc-h3" href="#d6-c-成長曲線と難易度">C. 成長曲線と難易度</a>
+<a class="toc-h3" href="#d6-d-戦略シミュレーション固有">D. 戦略シミュレーション固有</a>
+<a class="toc-h3" href="#d6-e-体験の入口と時間">E. 体験の入口と時間</a>
+<a class="toc-h2" href="#d6-3-全マップへ広げる必要があるもの14件">3. 全マップへ広げる必要があるもの（14件）</a>
+<a class="toc-h3" href="#d6-効かせる範囲が狭いもの">効かせる範囲が狭いもの</a>
+<a class="toc-h3" href="#d6-決めたが中身がこれからのもの">決めたが中身がこれからのもの</a>
+<a class="toc-h3" href="#d6-検証や数値が要るもの">検証や数値が要るもの</a>
+<a class="toc-h2" href="#d6-4-まだ手を付けていないもの11件">4. まだ手を付けていないもの（11件）</a>
+<a class="toc-h3" href="#d6-先に効くもの">先に効くもの</a>
+<a class="toc-h3" href="#d6-数値や中身を決めるもの">数値や中身を決めるもの</a>
+<a class="toc-h3" href="#d6-体験に関わるもの">体験に関わるもの</a>
+<a class="toc-h2" href="#d6-5-満たしているもの4件">5. 満たしているもの（4件）</a>
+<a class="toc-h2" href="#d6-6-原文">6. 原文</a>
+<a class="toc-h2" href="#d6-7-関連ファイル">7. 関連ファイル</a></nav></details>
+    <article><h1 id="d6-桜井政博氏の設計原則">桜井政博氏の設計原則</h1>
+<p>オーナーが桜井政博氏のYouTubeを見てまとめたメモを、SRPG の設計に当てられる形へ整理しました。原文は6節にそのまま置いてあります。要約も言い換えもしていません。</p>
+<h2 id="d6-1-この資料の使い方">1. この資料の使い方</h2>
+<p><strong>原則は、仕組みが1つ当てはまれば済むものではありません。</strong> 全90マップで常に当てる物差しです。初版では「合致」という判定を置いて、該当する仕組みが1つでもあれば満たしたことにしていました。これは誤りだったので、第2版で枠組みごと改めました。</p>
+<p>判定は次の3つです。</p>
+<ul>
+<li><strong>常時</strong>：全マップで効いている</li>
+<li><strong>部分</strong>：特定の場面でしか効いていない。全マップへ広げる作業が要る</li>
+<li><strong>未着手</strong>：まだ手を付けていない</li>
+</ul>
+<p><strong>「部分」を軽く見ないでください。</strong> 初版では軍勢のバリアを根拠に S-C2 を満たしたと書きましたが、軍勢が出るのは終盤です。序盤から中盤のゲーム性の根拠にはなりません。ある仕組みが終盤にしか出ないなら、それ以前のマップには何も無いということです。</p>
+<p>原則には <code>S-A1</code> の形でIDを振ってあります。設計の議論とQAレビューでは、このIDで参照します。</p>
+<p>原則は29件あります。2026-08-24 時点の内訳は常時4件と部分14件と未着手11件です。</p>
+<p>次のものを作るときに、この資料を開いて当ててください。</p>
+<ul>
+<li>章配置</li>
+<li>マップ設計</li>
+<li>キャラ設計</li>
+<li>システムの決定</li>
+</ul>
+<h2 id="d6-2-原則の一覧">2. 原則の一覧</h2>
+<h3 id="d6-a-ゲーム性とは何か">A. ゲーム性とは何か</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>原則</th>
+<th>判定</th>
+<th>いまの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-A1</td>
+<td>ゲーム性とはリスクを冒してリターンを得ること（かけひき）</td>
+<td>部分</td>
+<td>MPの枯渇は長期戦のマップでしか効かない</td>
+</tr>
+<tr>
+<td>S-A2</td>
+<td>攻略とはリスクを抑えてリターンを得る「工夫」のこと</td>
+<td>部分</td>
+<td>アレン隣接での供魔は、リンデがいるマップだけ</td>
+</tr>
+<tr>
+<td>S-A3</td>
+<td>最大のリスクと最大のリターンが重なると強い（インベーダーの名古屋撃ち）</td>
+<td>未着手</td>
+<td>どの操作がこれに当たるか決めていない</td>
+</tr>
+<tr>
+<td>S-A4</td>
+<td>リスクが最大になったところでチャンスが生まれる配置（マリオのジャンプ）</td>
+<td>未着手</td>
+<td>増援が出るターンとバリアが壊れる瞬間が候補</td>
+</tr>
+<tr>
+<td>S-A5</td>
+<td>リスクとリターンは近い位置に配置する。合致させたりどんでん返しを入れて刺激的に</td>
+<td>部分</td>
+<td>供魔の代償は効くが、位置が条件のスキルを入れれば全マップへ広がる</td>
+</tr>
+<tr>
+<td>S-A6</td>
+<td>ゲーム性が上がれば一般性が下がる。配分を考える</td>
+<td>未着手</td>
+<td>仕組みが7つある。総量を点検していない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d6-b-ゲーム性以外の魅力">B. ゲーム性以外の魅力</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>原則</th>
+<th>判定</th>
+<th>いまの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-B1</td>
+<td>キャラクターと世界観をしっかり見せたシナリオ</td>
+<td>常時</td>
+<td>世界設定と主要人物が確定済みで、シナリオ45万字が下限</td>
+</tr>
+<tr>
+<td>S-B2</td>
+<td>ゲーム内でできるある程度のズルは許容する</td>
+<td>常時</td>
+<td>セーブはいつでも可。ただし固定成長はリセット吟味を封じる</td>
+</tr>
+<tr>
+<td>S-B3</td>
+<td>ご褒美要素は骨格ができたら真っ先に考えてもいい</td>
+<td>部分</td>
+<td>習得スキルを報酬にすると決めた。中身の設計はこれから</td>
+</tr>
+<tr>
+<td>S-B4</td>
+<td>攻略の道筋を立てるか自由にやらせるかは、企画の段階で狙いを定める</td>
+<td>未着手</td>
+<td>どちらにするか決めていない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d6-c-成長曲線と難易度">C. 成長曲線と難易度</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>原則</th>
+<th>判定</th>
+<th>いまの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-C1</td>
+<td>味方と敵の強さをまっすぐ右肩上がりにしない。でこぼこな成長曲線</td>
+<td>未着手</td>
+<td>固定成長なので伸び方は設計で決まる。表をまだ作っていない</td>
+</tr>
+<tr>
+<td>S-C2</td>
+<td>ボスはセオリーで強くするのではなく、困難を置いて攻略を考えさせ、越えた人に報酬を与える</td>
+<td>部分</td>
+<td>隊長制度は全マップに置けるが、軍勢のバリアは終盤だけ</td>
+</tr>
+<tr>
+<td>S-C3</td>
+<td>平坦部分もあえて用意する</td>
+<td>未着手</td>
+<td>90マップの配分を決めていない</td>
+</tr>
+<tr>
+<td>S-C4</td>
+<td>難易度は開発者の感覚より下げるくらいでちょうどいい</td>
+<td>未着手</td>
+<td>Heartium は難易度を2種持つが差分は未分析（<code>difficulties.json</code> に2件）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d6-d-戦略シミュレーション固有">D. 戦略シミュレーション固有</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>原則</th>
+<th>判定</th>
+<th>いまの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-D1</td>
+<td>同じ戦力を同じようにぶつけると概ね引き分けになる。でないと公平と言えない</td>
+<td>部分</td>
+<td>乱数を消したので理論上は成立する。数値で検証していない</td>
+</tr>
+<tr>
+<td>S-D2</td>
+<td>ランダムな運要素は極力排除する。アンフェアに感じるから</td>
+<td>部分</td>
+<td>固定成長で成長の乱数だけ消した。命中と会心は残す（2026-08-24 再決定）</td>
+</tr>
+<tr>
+<td>S-D3</td>
+<td>長所と短所をハッキリつける。キャラ性能だけでなく技やアイテムやシステムにも</td>
+<td>部分</td>
+<td>スキルで作る方針が決まった。中身はこれから</td>
+</tr>
+<tr>
+<td>S-D4</td>
+<td>敵は配置と組み合わせで印象を作る（カービィのゴルドー）</td>
+<td>部分</td>
+<td>ネームド隊の特性4種はあるが、90マップぶんの配置は未設計</td>
+</tr>
+<tr>
+<td>S-D5</td>
+<td>キャラの特性は「〇〇」と一言で見出しになるものにする</td>
+<td>未着手</td>
+<td>編成表の「立ち位置」列はシナリオ上の役割であって、特性ではない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d6-e-体験の入口と時間">E. 体験の入口と時間</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>原則</th>
+<th>判定</th>
+<th>いまの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-E1</td>
+<td>3分で楽しさがわかるようにする</td>
+<td>未着手</td>
+<td>1章1マップ目の最初の3分に何を置くか決めていない</td>
+</tr>
+<tr>
+<td>S-E2</td>
+<td>目的意識を手の届く位置に置き、達成の喜びを直接伝える</td>
+<td>部分</td>
+<td>マップ内にスキルを置くと決めたので中間目標になる。配置はこれから</td>
+</tr>
+<tr>
+<td>S-E3</td>
+<td>おもしろさの要素を分解し、独特の構成で再構築する。言語化が大事</td>
+<td>常時</td>
+<td>参考2作を実データまで分析済み</td>
+</tr>
+<tr>
+<td>S-E4</td>
+<td>とにかく褒める。仲間や敵がプレイヤーを気持ちよくさせる</td>
+<td>未着手</td>
+<td>撃破時やレベルアップ時の反応を作っていない</td>
+</tr>
+<tr>
+<td>S-E5</td>
+<td>階層アウトラインでまとめる</td>
+<td>常時</td>
+<td>README が正本、現在地と進め方が入口</td>
+</tr>
+<tr>
+<td>S-E6</td>
+<td>元になったゲームを遊べばいいと思われないようにする。元にない魅力をいくつも積む</td>
+<td>部分</td>
+<td>確定計算のSRPGという軸ができた。他の要素は一覧にしていない</td>
+</tr>
+<tr>
+<td>S-E7</td>
+<td>初心者に優しく、入り込めるまで敷居を低くする</td>
+<td>部分</td>
+<td>序盤の構成は決まっているが、確定計算の教え方は未設計</td>
+</tr>
+<tr>
+<td>S-E8</td>
+<td>遅いことは悪で、移動の遅さと待たせることは最悪</td>
+<td>部分</td>
+<td>敵をまとめて動かす方針は決めた。目標秒数がない</td>
+</tr>
+<tr>
+<td>S-E9</td>
+<td>遊ばせていない、楽しませていない時間を極力なくす</td>
+<td>部分</td>
+<td>敵ターン中にプレイヤーができることがない</td>
+</tr>
+<tr>
+<td>S-E10</td>
+<td>キャラデザはポーズやシルエットで判別できるようにする</td>
+<td>未着手</td>
+<td>キャラチップの基準に色と外形はあるが、シルエットの観点がない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d6-3-全マップへ広げる必要があるもの14件">3. 全マップへ広げる必要があるもの（14件）</h2>
+<p><strong>ここがこの資料の中心です。</strong> 「部分」の項目は、特定のマップでしか効いていません。1マップごとにギミックを置く方針なので、90マップすべてで効く形へ広げる必要があります。</p>
+<h3 id="d6-効かせる範囲が狭いもの">効かせる範囲が狭いもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>いま効く範囲</th>
+<th>広げるには</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-A1</td>
+<td>長期戦のマップだけ（MPが尽きるまで戦うマップ）</td>
+<td>短いマップでも資源が減る仕組みを置く</td>
+</tr>
+<tr>
+<td>S-A2</td>
+<td>リンデがいるマップだけ</td>
+<td>供魔以外の「リスクを抑える工夫」を各マップに作る</td>
+</tr>
+<tr>
+<td>S-A5</td>
+<td>供魔の代償のみ</td>
+<td>位置が条件のスキルを配れば、全マップで位置取りがリターンに直結する</td>
+</tr>
+<tr>
+<td>S-C2</td>
+<td>隊長制度は全マップ可、軍勢は終盤だけ</td>
+<td>隊長の配置で毎マップ「考えさせる困難」を作る</td>
+</tr>
+<tr>
+<td>S-D4</td>
+<td>隊の特性4種はあるが配置が未設計</td>
+<td>90マップぶんの敵配置を、特性の組み合わせで作り分ける</td>
+</tr>
+<tr>
+<td>S-D2</td>
+<td>成長の乱数だけ消してある</td>
+<td>敵の武器を必殺率0にして、食らう側の理不尽を抑える</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d6-決めたが中身がこれからのもの">決めたが中身がこれからのもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>決まったこと</th>
+<th>残る作業</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-B3</td>
+<td>習得スキルを報酬にする</td>
+<td>ラインナップと配置の頻度</td>
+</tr>
+<tr>
+<td>S-D3</td>
+<td>スキルで長所短所を作る</td>
+<td>クラススキルと個人スキル30人分</td>
+</tr>
+<tr>
+<td>S-E2</td>
+<td>マップ内にスキルを置く</td>
+<td>どのマップにどう置くか</td>
+</tr>
+<tr>
+<td>S-E6</td>
+<td>確定計算のSRPGという軸</td>
+<td>参考作にない魅力の一覧</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d6-検証や数値が要るもの">検証や数値が要るもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-D1</td>
+<td>同じクラス同士でぶつけて引き分けになるかを数値で確かめる</td>
+</tr>
+<tr>
+<td>S-E7</td>
+<td>確定計算を序盤でどう教えるか。「必ず当たる」は説明しないと伝わらない</td>
+</tr>
+<tr>
+<td>S-E8</td>
+<td>敵ターン1回の上限秒数を決めて測る</td>
+</tr>
+<tr>
+<td>S-E9</td>
+<td>敵ターン中にプレイヤーができることを作るかどうか</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d6-4-まだ手を付けていないもの11件">4. まだ手を付けていないもの（11件）</h2>
+<h3 id="d6-先に効くもの">先に効くもの</h3>
+<p><strong>S-B4 道筋か自由か。</strong> 攻略の道筋を示すか、自由にやらせるかを決めていません。マップの勝利条件と拠点の作りに効くので、90マップの設計を始める前に決めるほうが手戻りが小さくて済みます。</p>
+<p><strong>S-C3 平坦なマップ。</strong> 90マップのうち何枚を平坦にするかが決まっていません。全部が山場だと山場が山場でなくなるので、配分を先に決める必要があります。</p>
+<p><strong>S-A6 仕組みの総量。</strong> いまの仕組みは7つあります（三すくみ／MP管理／供魔の代償／軍勢のバリア／隊長制度／補給線／増援）。ここへスキル3層とギミック4系統が乗るので、1つのマップに同時に乗る数を数える必要があります。</p>
+<p><strong>S-D5 キャラの一言。</strong> 編成表の「立ち位置」列はシナリオ上の役割です。どう戦うキャラかを、数値の尖りと長所短所と使いどころを混ぜて書き直します。</p>
+<h3 id="d6-数値や中身を決めるもの">数値や中身を決めるもの</h3>
+<p><strong>S-C1 成長曲線。</strong> 固定成長なのでレベルごとの伸びは設計で決まり、クラスチェンジと章の区切りで段差を作る形になります。</p>
+<p><strong>S-C4 難易度。</strong> 難易度選択を入れるかどうかが判断点で、Heartium は2種持っています。</p>
+<p><strong>S-A3 と S-A4 リスクとリターンが重なる場所。</strong> 最大のリスクと最大のリターンが重なる操作を、意図して1つ作るかどうかです。候補はリンデを前線に出しての供魔と、MPを使い切っての一撃です。</p>
+<h3 id="d6-体験に関わるもの">体験に関わるもの</h3>
+<p><strong>S-E1 最初の3分。</strong> Steam の返金はプレイ2時間以内が条件なので、最初の3分の作りが返金の判断に効きます。確定計算のSRPGだと分かる瞬間を、ここに置けます。</p>
+<p><strong>S-E4 褒める要素。</strong> 撃破時とレベルアップ時と章クリア時に、仲間と敵がプレイヤーをどう褒めるかを作っていません。台詞量が積める場所でもあります。</p>
+<p><strong>S-E10 シルエットでの判別。</strong> キャラチップの共通ルールには色と外形の一致がありますが、シルエットだけで誰か分かるかという観点は入っていません。</p>
+<h2 id="d6-5-満たしているもの4件">5. 満たしているもの（4件）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>内容</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-B1</td>
+<td>キャラと世界観を見せるシナリオ</td>
+<td>世界設定と主要人物が確定済みで、シナリオ45万字が下限</td>
+</tr>
+<tr>
+<td>S-B2</td>
+<td>ある程度のズルの許容</td>
+<td>セーブはいつでも可</td>
+</tr>
+<tr>
+<td>S-E3</td>
+<td>おもしろさの分解と再構築</td>
+<td>参考2作を実データまで分析済み</td>
+</tr>
+<tr>
+<td>S-E5</td>
+<td>階層アウトライン</td>
+<td>README が正本、現在地と進め方が入口</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>S-D2 は同日中に一度満たしたあと、その日のうちに戻しました。</strong> 命中と会心の乱数を消す決定を覆したためです。理由は Heartium を土台にする方針とぶつかること、そして会心の快感が確定計算では作れないことの2つです。成長の乱数だけは固定成長のまま消してあります。</p>
+<h2 id="d6-6-原文">6. 原文</h2>
+<p>タニメモのメモ「桜井政博氏からの学び」の全文です。改行と記号もそのままです。</p>
+<pre><code>桜井政博氏からの学び
+
+・ゲーム性とはリスクを冒してリターンを得ること（かけひき）
+・攻略とはリスクを抑えてリターンを得る&quot;工夫&quot;のこと
+・インベーダーの名古屋撃ちは最大のリスクと最大のリターンが重なった素晴らしいゲーム性
+・スーパーマリオブラザーズは、敵が近づくことでリスクが高まり、リスクが最大になったところでようやくジャンプして敵を倒すチャンスが生まれる。空中制御などのスリルもある。
+・リスクとリターンはかなり近いところに適切に配置しなければならない。合致させたりどんでん返しがあるなど刺激的に織り込むべき
+・ゲーム性が上がれば一般性が下がる。刺激的になるが、複雑さが増す。配分はうまく考える必要がある。
+・ゲーム性以外でゲームを楽しくさせるものは、キャラクターや世界観をしっかり見せたシナリオ
+・ゲーム内でできるある程度のズルは許容する
+・ご褒美要素はめちゃくちゃ大事。ゲームの骨格かできたら真っ先に考えてもいい部分。
+・攻略に道筋を立ててあげるのも良いが、強制感が生まれるため自由にやらせてくれる方が好き。でもどちらがいいというものでもない。どっちになるにしろ、企画の段階で狙いを定めるべき。
+・味方の強さと敵の強さ、レベルをまっすぐ右肩上がりにあげてはいけない。単調な山登りに例えられていて、作業。でこぼこな成長曲線がよい。
+周りよりもボスが強いというセオリーによって配置するのではなく、ボスのような困難をおき、その攻略をしっかり考えさせ、うまくクリアできた人にそれなりに報酬を与えるという思考が理想。
+平坦部分もあえて用意した方がいい。
+
+★戦略シミュレーションのゲーム性とは
+同じ戦力を同じようにぶつけると、概ね引き分けになる。じゃないと公平とは言えない。
+ランダムな運要素は極力排除した方が良い。アンフェアに感じるから。
+適切に長所短所をつけていく。デコボコしたものが良い。長所を伸ばして短所も伸ばす。単純なキャラ性能だけではなく、技単体やアイテム、システムなどとにかく長所短所をハッキリさせる。だが、マイキャラと敵キャラで大きく変わる。カービィシリーズのゴルドーは動かないし無敵なだけの面白みのないキャラだが、配置や他の敵キャラと組み合わせることで印象的なキャラになるなど。
+そのキャラクターの特性は〇〇と一言で見出しができるようなものを作る。
+
+難易度調整は大事。開発者と一般プレイヤーは違うので思ったより下げるくらいがちょうどいい。
+-ー---------------------------------------------------
+・ゲームはプレイして3分で楽しさがわかるようにしないといけない。
+・ごほうびは大事だが、攻略中に全く感じれないのもさみしい。目的意識を手の届く位置に置き、達成した時の喜びにダイレクトに伝える。
+・おもしろさの要素を分解し、独特の構成で再構築する。おもしろさを言語化するのが大事。
+・とにかく褒める。仲間や敵にとにかくプレイヤーが気持ちよくなるような褒める要素を入れると良い。
+・階層アウトラインでまとめる。
+・何かのゲームを参考にした場合、元になったゲームを遊べばいいのではないか？という視点をもつこと。そう思われないようなゲームを作ること。元となった作品にはない魅力を&quot;いくつも&#39;&#39;積んでいくのが必要
+・初心者には優しく、ゲームにはいり込めるまでは意識して敷居を低くする。
+・遅い、ことはめちゃくちゃ悪。移動速度が遅いやゲームをしていない時間が長くてとにかく待たせるものは最悪。
+・何にも遊ばせてない、楽しませてない時間は極力なくす。
+・キャラデザについて、ポーズやシルエットで判別できるようにする。</code></pre>
+<h2 id="d6-7-関連ファイル">7. 関連ファイル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>関係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>決まったことの正本。判定はこの内容と突き合わせた</td>
+</tr>
+<tr>
+<td><code>2026-08-24-SRPG-現在地と進め方.md</code></td>
+<td>決まっていないことの一覧。部分13件と未着手11件はここへ反映する</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-味方ユニット編成表.md</code></td>
+<td>S-D3 と S-D5 の書き直し先</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-章配置案.md</code></td>
+<td>S-C3 の平坦なマップの配分を決める場所</td>
+</tr>
+<tr>
+<td><code>2026-08-22-SRPG-Heartium分析.md</code></td>
+<td>S-C4 の難易度と S-E6 の独自性を測る基準</td>
+</tr>
+<tr>
+<td><code>../secretary/notes/2026-08-24-decisions.md</code></td>
+<td>乱数なしへの改訂とスキル3層の決定</td>
+</tr>
+<tr>
+<td><code>../qa/checklists/game-design-doc-checklist.md</code></td>
+<td>この原則をQAで当てるための観点</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+  </div>
+</section>
+<section class="panel" id="tab7" role="tabpanel" aria-labelledby="tab7-btn">
+  <p class="print-tag">区分なし｜SRPG-TS氏の設計原則（index）</p>
+  <div class="layout">
+    <details class="toc-wrap" open><summary>目次</summary><nav class="toc"><a class="toc-h2" href="#d7-1-この資料の使い方">1. この資料の使い方</a>
+<a class="toc-h2" href="#d7-2-原則の一覧">2. 原則の一覧</a>
+<a class="toc-h3" href="#d7-a-ゲームシステムの根幹">A. ゲームシステムの根幹</a>
+<a class="toc-h3" href="#d7-b-難易度と経験値">B. 難易度と経験値</a>
+<a class="toc-h3" href="#d7-c-物語と演出">C. 物語と演出</a>
+<a class="toc-h3" href="#d7-d-絵">D. 絵</a>
+<a class="toc-h2" href="#d7-3-見送ったもの4件">3. 見送ったもの（4件）</a>
+<a class="toc-h2" href="#d7-4-まだ決めていないもの11件">4. まだ決めていないもの（11件）</a>
+<a class="toc-h2" href="#d7-5-原文">5. 原文</a>
+<a class="toc-h2" href="#d7-6-関連ファイル">6. 関連ファイル</a></nav></details>
+    <article><h1 id="d7-ts氏の設計原則">TS氏の設計原則</h1>
+<p>参照作品の作者Ｔ・Ｓ氏が公開の場で述べた制作方針を、オーナーがまとめたメモです。原文は5節にそのまま置いてあります。要約も言い換えもしていません。</p>
+<h2 id="d7-1-この資料の使い方">1. この資料の使い方</h2>
+<p><strong>Heartium と久遠の彼方を2作とも完成させた人の判断です。</strong> うちは Heartium を土台にする方針なので、ここに書かれた選択は「なぜそうしたか」の理由ごと参考にできます。</p>
+<p>原則には T-01 の形でIDを振ってあります。設計の議論とQAレビューでは、このIDで参照します。</p>
+<p><strong>桜井政博氏の設計原則と併せて読んでください。</strong> 桜井氏は「面白さとは何か」の一般論、TS氏は「SRPGでその面白さをどう実装したか」の実務です。役割が違うので両方が要ります。</p>
+<p>判定は3つです。</p>
+<ul>
+<li><strong>採用</strong>：うちの設計に取り込んである</li>
+<li><strong>見送り</strong>：前提が違うので採らない。理由を書く</li>
+<li><strong>未判断</strong>：まだ決めていない</li>
+</ul>
+<p>原則は32件あり、2026-08-24 時点の内訳は採用17件と見送り4件と未判断11件です。</p>
+<h2 id="d7-2-原則の一覧">2. 原則の一覧</h2>
+<h3 id="d7-a-ゲームシステムの根幹">A. ゲームシステムの根幹</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>TS氏の発言</th>
+<th>判定</th>
+<th>うちの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-01</td>
+<td>SRPGは射程と移動力が命</td>
+<td>未判断</td>
+<td>射程と移動力の設計をまだ詰めていない</td>
+</tr>
+<tr>
+<td>T-02</td>
+<td>SRPGとRPGの違いは数と距離。数と飛び道具と移動力が正義にならないとジャンルが成立しない</td>
+<td>採用</td>
+<td>盤面70〜110体の大軍戦を中心に据えた</td>
+</tr>
+<tr>
+<td>T-03</td>
+<td>ロストは多対多の邪魔。死生観は今の時代いくらでも魅せ方がある</td>
+<td>採用</td>
+<td>負傷離脱にした</td>
+</tr>
+<tr>
+<td>T-04</td>
+<td>ランダム成長は吟味という無駄な時間を生む</td>
+<td>採用</td>
+<td>固定成長にした</td>
+</tr>
+<tr>
+<td>T-05</td>
+<td>武器レベルは弱い武器で沢山殴ると上がる。バカっぽいし時間の無駄</td>
+<td>採用</td>
+<td>熟練度は採用しない</td>
+</tr>
+<tr>
+<td>T-06</td>
+<td>追撃は要らない。無双の原因。殴る回数＝味方の数で十分</td>
+<td>採用</td>
+<td>スキル持ちのみにした</td>
+</tr>
+<tr>
+<td>T-07</td>
+<td>セーブ制限はしない。ランダム要素を減らしているし、ツールも不安定</td>
+<td>採用</td>
+<td>いつでもセーブ可</td>
+</tr>
+<tr>
+<td>T-08</td>
+<td>二軍は不要。ロストもないので全員出撃、全員活躍</td>
+<td><strong>見送り</strong></td>
+<td>総勢30人で出撃枠18〜20。ボリュームを Heartium 同等以上にするため控えを作った</td>
+</tr>
+<tr>
+<td>T-09</td>
+<td>スキルは運じゃおもろくないので任意発動</td>
+<td>採用</td>
+<td>任意発動を基本にした</td>
+</tr>
+<tr>
+<td>T-10</td>
+<td>武器耐久は当時は選択権がなく採用した</td>
+<td><strong>見送り</strong></td>
+<td>MP制にした。武器の錬成が世界設定の中心にあるため</td>
+</tr>
+<tr>
+<td>T-11</td>
+<td>MPが潤沢になると余裕ができてしまう</td>
+<td>採用</td>
+<td>MPの回復は休息とヒロインのみに絞った</td>
+</tr>
+<tr>
+<td>T-12</td>
+<td>命中率7〜8割は文句を言われる</td>
+<td>未判断</td>
+<td>命中率の下限をまだ決めていない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d7-b-難易度と経験値">B. 難易度と経験値</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>TS氏の発言</th>
+<th>判定</th>
+<th>うちの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-13</td>
+<td>プレーヤーは勝ち筋が一つでもあれば勝ちたがるから、敵を無敵かつ必殺攻撃にするしかない。でも物語破壊だからしたくない</td>
+<td>採用</td>
+<td>この線を正面から取りに行く設計にした（軍勢のバリアと隊長制度）</td>
+</tr>
+<tr>
+<td>T-14</td>
+<td>ストーリー重視ではクリアしてもらわないと意味がない。だが簡単だと作業感がヤバい。難しい「風味」が要る</td>
+<td>未判断</td>
+<td>難易度選択を入れるかどうか未決</td>
+</tr>
+<tr>
+<td>T-15</td>
+<td>対策として自分は単純に敵の攻撃力を上げている</td>
+<td>未判断</td>
+<td>敵のパラメータ設計はこれから</td>
+</tr>
+<tr>
+<td>T-16</td>
+<td>ダメージを与えた奴に経験値を多く上げるとボスチクされる。倒したキャラがもらえた方が良い</td>
+<td>採用</td>
+<td>倒したキャラに多く与える</td>
+</tr>
+<tr>
+<td>T-17</td>
+<td>可能な限り経験値を戦闘以外でも取らせる。最低レベル保証を入れる</td>
+<td>採用</td>
+<td>両方入れた</td>
+</tr>
+<tr>
+<td>T-18</td>
+<td>ルンファクは何をしてもスキルレベルが上がるのがテンポいい。SRPGでもどこかしら採用したい</td>
+<td>未判断</td>
+<td>習得スキルの入手経路に活かせる</td>
+</tr>
+<tr>
+<td>T-19</td>
+<td>簡単すぎると手数だけ増えて苦痛。そこそこ難しいが敵のステータスを見なくてもいいくらいが着地点</td>
+<td>未判断</td>
+<td>難易度の着地点をまだ決めていない</td>
+</tr>
+<tr>
+<td>T-20</td>
+<td>ゲームの終わりが見えないとラストエリクサー症候群になる</td>
+<td>未判断</td>
+<td>強力なアイテムの扱いをまだ決めていない</td>
+</tr>
+<tr>
+<td>T-21</td>
+<td>強い一本の神器より、新型量産武器が大勢を変えるかという表現で作った</td>
+<td>未判断</td>
+<td>武器の入手と強化の設計に効く</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d7-c-物語と演出">C. 物語と演出</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>TS氏の発言</th>
+<th>判定</th>
+<th>うちの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-22</td>
+<td>面白さを得るには興味を引かせる。興味を得るには考えさせる。考えさせるには情報を適切に与えて隠す</td>
+<td>採用</td>
+<td>リスクの源に情報の不足を入れるかは未決だが、方針として効かせる</td>
+</tr>
+<tr>
+<td>T-23</td>
+<td>ポエムはいいから5W1Hを明確にするところから始めてほしい</td>
+<td>採用</td>
+<td>世界設定と時代を先に固めた</td>
+</tr>
+<tr>
+<td>T-24</td>
+<td>全部を明示しなくてもいい。魔法など曖昧な部分がある方が展開に幅ができる</td>
+<td>採用</td>
+<td>魔力と錬成の仕組みに余白を残した</td>
+</tr>
+<tr>
+<td>T-25</td>
+<td>政治や野心や戦術だけだとケータイ小説の文法。なんでもない時をねっとり描写したい</td>
+<td>未判断</td>
+<td>支援会話と拠点会話のどちらに寄せるか未決</td>
+</tr>
+<tr>
+<td>T-26</td>
+<td>戦闘アニメは基礎攻撃2秒以内、MP消費技5秒以内、ボスの超必殺技は長すぎなければOK</td>
+<td>採用</td>
+<td>既定値をオフにする方針。尺の基準としてこの数値を使う</td>
+</tr>
+<tr>
+<td>T-27</td>
+<td>主人公は話が進んだら立ち絵を一新</td>
+<td>未判断</td>
+<td>立ち絵の枚数計画に入れていない</td>
+</tr>
+<tr>
+<td>T-28</td>
+<td>背景にキャラが立っているイメージ。場所や雰囲気も重要な情報</td>
+<td>未判断</td>
+<td>背景の設計はこれから</td>
+</tr>
+<tr>
+<td>T-29</td>
+<td>ゲームの盗むは害悪でいいところがない。捕縛は面倒だがゲーム性には寄与する</td>
+<td><strong>見送り</strong></td>
+<td>どちらも入れない。捕縛はTS氏自身も嫌いと述べている</td>
+</tr>
+<tr>
+<td>T-30</td>
+<td>ロストが選択できる時点でキャラを人間として扱いませんという宣言になる</td>
+<td>採用</td>
+<td>負傷離脱で統一し、難易度による切り替えもしない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d7-d-絵">D. 絵</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>TS氏の発言</th>
+<th>判定</th>
+<th>うちの状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-31</td>
+<td>AIの絵は表情がダメ。強い表情がアホっぽい。無表情や笑み程度なら高クオリティ</td>
+<td>採用</td>
+<td>表情差分はHeartium方式にし、承認済みの通常顔を編集元にする方式へ変えた</td>
+</tr>
+<tr>
+<td>T-32</td>
+<td>AIの立ち絵は情報過多で油っぽい。個性を出すためにエロと内輪ネタに走って結局似る。あえて情報量を下げる手間が要る</td>
+<td><strong>見送り</strong>（一部）</td>
+<td>情報量を下げる方針は採る。エロいキャラを入れるかはオーナーの判断</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d7-3-見送ったもの4件">3. 見送ったもの（4件）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>内容</th>
+<th>見送りの理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-08</td>
+<td>二軍は不要、全員出撃</td>
+<td>一度は全員出撃で決めたが、ボリュームをHeartium同等以上にする方針を受けて総勢30人へ増やし、出撃枠18〜20へ戻した。30人全員出撃は敵ターンの待ち時間が現実的でない</td>
+</tr>
+<tr>
+<td>T-10</td>
+<td>武器耐久制</td>
+<td><strong>武器の錬成が世界設定の中心</strong>にあり、MPが物語と直結している。TS氏がHeartiumで武器耐久を選んだのは当時は選択権がなかったためで、久遠ではMP制を採っている</td>
+</tr>
+<tr>
+<td>T-29</td>
+<td>捕縛</td>
+<td>TS氏自身が面倒くさい、自分は嫌いと述べている。盗むも入れない</td>
+</tr>
+<tr>
+<td>T-32</td>
+<td>エロと内輪ネタ</td>
+<td>情報量を下げる方針は採る。エロいキャラを入れるかは別の判断</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d7-4-まだ決めていないもの11件">4. まだ決めていないもの（11件）</h2>
+<p>先に効く順に並べます。</p>
+<ol type="1">
+<li><strong>T-12 命中率の下限</strong>（7〜8割で文句が出る）。会心と命中を残すと決めたので下限の設定が要る</li>
+<li><strong>T-14 と T-19 難易度の着地点</strong>（難しい風味／敵のステータスを見なくてもいいくらい）。難易度選択を入れるかと直結する</li>
+<li><strong>T-15 敵の攻撃力で難易度を作る</strong>。敵のパラメータ設計の方針になる</li>
+<li><strong>T-01 射程と移動力</strong>（SRPGの命）。クラス設計で決まる</li>
+<li><strong>T-20 と T-21 強い武器の扱い</strong>（ラストエリクサー症候群／量産武器で大勢を変える）。武器強化の設計に効く</li>
+<li><strong>T-18 行動に経験値を与える</strong>。習得スキルの入手経路に活かせる</li>
+<li><strong>T-25 なんでもない時の描写</strong>。支援会話と拠点会話のどちらに寄せるかという判断と同じものになる</li>
+<li><strong>T-27 と T-28 立ち絵と背景</strong>。絵の計画に入れる</li>
+</ol>
+<h2 id="d7-5-原文">5. 原文</h2>
+<p>タニメモのメモ「TS氏からの学び」の全文です。改行と記号もそのままです。</p>
+<pre><code>TS氏からの学び
+
+・主人公は話が進んだら立ち絵を一新
+・SRPGは射程と移動力が命
+・背景にキャラが立ってるイメージ+場所や雰囲も重要情報
+・ゲームの盗むは害悪、いいとこない。
+捕縛は面倒くさいけどゲーム性には寄与するし自分は嫌い
+・SRPGのプレーヤーは勝ち筋が一つでもあれば勝ちたがるから、敵を無敵かつ必殺攻撃にするしかない。でも物語破壊だからしたくない。
+・AIの絵は表情がダメ
+・ダメージ与えた奴に経験値を多く上げるとボスチクされる。倒したキャラがもらえた方が良い。
+・可能な限り経験値を戦闘以外でも取らせる、最低レベル保証を入れる…ハーチウムからやってる
+・SRPGとRPGの違いは数と距離なので
+数と飛び道具と移動力が正義にならないとジャンルが成立しない
+・MPが潤沢になると余裕ができてしまう
+・命中率7〜8割は文句言われる
+・ロストが選択できる時点でキャラを人間として扱いません宣言
+・面白さを得るためには興味を引かせる
+興味を得るためには相手に考えさせる
+相手に考えさせるには情報を適切に与えて隠す
+・AIの登場で作り手が増えた。　
+ただ主役とモブに差がない
+絵柄の不統一
+雑に切り抜いた外枠のノイズ等など
+冷めるとこが非常に多い
+・ロスト：多対多の邪魔、死生観は今の時代魅せ方はいくらでもある
+ランダム成長：ゲームでローディング時間の次に無駄な時間、それが吟味だと思ってる
+武器レベル：弱い武器で沢山殴ると上がる……バカっぽいし時間の無駄
+追撃：要らない。無双の原因。殴る回数＝味方の数で十分。
+セーブ制限：ランダム要素減らしてるし、ツールも不安定だったりするしいつでもセーブしてほしい
+二軍：ロストもないし不要、全員出撃、全員活躍
+スキル：運じゃおもろくないので任意発動
+武器耐久：当時は選択権なし。採用。
+・エロいキャラはいれる
+・ストーリー重視ではクリアしてもらわないと意味ないけどsrpgで簡単だと作業感ヤバい、なので難しい&quot;風味&quot;がいると思ってる。
+対策として自分は単純に敵の攻撃力を上げてる。
+・久遠の彼方はキャラの女性比率39.7%
+・ゲームの終わりが見えないとラストエリクサー症候群になる、神器ﾉﾂﾖｻｶﾞｰとか言ってもコストが大体アホほど高いしあんまり気分よくは振れないし表現として良くない。
+強い一本の神器よりいかに新型量産武器が大勢を変えるかという表現で作った。
+MP消費制だと優れた量産品って見せ方はできないのでハーチウムらしさにもなって武器耐久制で良かった
+・フリゲとかの紹介、
+古き良き→古臭いだけ
+王道→テンプレート
+今んとこ100%コレ。
+・ルンファク、何してもスキルレベルが上がるのがテンポいいのでsrpgでもどこかしら採用したい。　ハーチウムから出来る限り行動に経験値を与えるようにしてる
+・ＳＲＰＧのAIの立ち絵、どれも情報過多で油っぽくて
+同一作者のように見えるのはしょうがないとして
+そこから個性を出す為にエロと内輪（FE界隈）なネタに走り、それも結局皆同じ事考えてるから似たようなのになってる。
+どこを見て欲しいかが漫然としてるのであえて情報量下げる手間がいる。
+今のとこネックなのが表情で
+複数の感情を整理できず強い表情（叫んだり泣いたり）がアホっぽい。
+無表情とか笑みを浮かべる程度は現状でも高クオリティ。
+・個別範囲表示のスクリプト便利
+・フリゲのSRPGやってるけど、ポエムはいいからまず５W１Hを明確にするとこから始めて欲しい。
+５W１Hを明確にするとこから始めて欲しいってのは　古代、剣の時代、銃、機械、現代、近未来、未来…とかプレイヤーにイメージ出来る形で伝えることでなんちゃら歴何年って言えばおｋ…ってわけはない
+OPでの情報雪崩もアリとしても１話丸々曖昧だとその後の会話読むのがつらい。　ストーリー重視の人は文章に格好つけるのでクドくなりがち
+自分も伏線とか意味ありげセリフの際は気を付けたい。あと５W1Hといっても全部が全部明示しなくてもいいとは思ってる、魔法とかあいまいな部分のある方が展開に幅もできるし
+・戦闘アニメのルール
+基礎攻撃は２秒以内
+MP消費技は５秒以内
+ボスくらいしか出番がないような超必殺技は長すぎなければOK
+・SRPGのストーリーって
+政治とか野心とか戦術とか大きいことはもちろん大事だけどそればっかだとケータイ小説の文法なので
+なんでもない時をねっとり描写したい。
+・個人的にはＳＲＰＧは簡単すぎると手数だけ増えて苦痛なので、そこそこ難しいけど別に敵のステータスとか見なくてもいいくらいが着地点かな……
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</code></pre>
+<h2 id="d7-6-関連ファイル">6. 関連ファイル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>関係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>桜井政博氏の設計原則.md</code></td>
+<td><strong>必ず併せて読む。</strong> 桜井氏は面白さの一般論、TS氏はSRPGでの実装</td>
+</tr>
+<tr>
+<td><code>2026-08-23-SRPG-TS氏の発言と設計判断の突き合わせ.md</code></td>
+<td>この原則をREADMEと突き合わせた検討資料（2026-08-23）</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>決まったことの正本。判定はこの内容と突き合わせた</td>
+</tr>
+<tr>
+<td><code>2026-08-24-SRPG-現在地と進め方.md</code></td>
+<td>決まっていないことの一覧</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+  </div>
+</section>
+</main>
+<button class="toTop" id="toTop" aria-label="先頭へ戻る">&#8593;</button>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+
+  function show(id, push) {
+    tabs.forEach(function (t) {
+      var sel = t.dataset.target === id;
+      t.setAttribute('aria-selected', String(sel));
+      t.tabIndex = sel ? 0 : -1;
+    });
+    panels.forEach(function (p) { p.classList.toggle('on', p.id === id); });
+    if (push) { history.replaceState(null, '', '#' + id); }
+    lastActive = null;
+    spy();
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      show(t.dataset.target, true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+    // 矢印キーでタブを移動する（role=tab の標準的な操作）
+    t.addEventListener('keydown', function (e) {
+      var n = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { n = (i + 1) % tabs.length; }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { n = (i - 1 + tabs.length) % tabs.length; }
+      else if (e.key === 'Home') { n = 0; }
+      else if (e.key === 'End') { n = tabs.length - 1; }
+      if (n === null) { return; }
+      e.preventDefault();
+      tabs[n].focus();
+      show(tabs[n].dataset.target, true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+  });
+
+  // 画面が狭いときは目次を畳んでおく（本文までの距離を縮める）
+  var narrow = function () { return window.innerWidth <= 900; };
+  var tocWraps = Array.prototype.slice.call(document.querySelectorAll('.toc-wrap'));
+  if (narrow()) { tocWraps.forEach(function (d) { d.open = false; }); }
+  window.addEventListener('resize', function () {
+    if (!narrow()) { tocWraps.forEach(function (d) { d.open = true; }); }
+  });
+
+  // 目次のリンクは、別タブの見出しでもそのタブへ切り替えてから飛ぶ
+  document.querySelectorAll('nav.toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var panel = a.closest('.panel');
+      if (panel && !panel.classList.contains('on')) { show(panel.id, true); }
+      if (narrow()) {
+        var w = a.closest('.toc-wrap');
+        if (w) { w.open = false; }
+      }
+    });
+  });
+
+  // 目次のハイライト（現在読んでいる見出し）
+  var spyTimer = null;
+  var lastActive = null;
+  function spy() {
+    var panel = document.querySelector('.panel.on');
+    if (!panel) { return; }
+    var heads = Array.prototype.slice.call(panel.querySelectorAll('h2, h3'));
+    var nav = panel.querySelector('nav.toc');
+    var links = panel.querySelectorAll('nav.toc a');
+    var current = null;
+    heads.forEach(function (h) {
+      if (h.getBoundingClientRect().top <= 160) { current = h.id; }
+    });
+    var hit = null;
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + current;
+      a.classList.toggle('active', on);
+      if (on) { hit = a; }
+    });
+    // 目次が長いと現在地のリンクが枠外に出てしまうので、目次側もついていく
+    if (hit && nav && current !== lastActive && nav.scrollHeight > nav.clientHeight + 1) {
+      var nr = nav.getBoundingClientRect(), ar = hit.getBoundingClientRect();
+      if (ar.top < nr.top + 8) { nav.scrollTop -= (nr.top + 8 - ar.top); }
+      else if (ar.bottom > nr.bottom - 8) { nav.scrollTop += (ar.bottom - nr.bottom + 8); }
+    }
+    lastActive = current;
+  }
+  window.addEventListener('scroll', function () {
+    if (spyTimer) { return; }
+    spyTimer = setTimeout(function () { spyTimer = null; spy(); }, 120);
+  }, { passive: true });
+
+  // 先頭へ戻る
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function () {
+    toTop.classList.toggle('on', window.scrollY > 700);
+  }, { passive: true });
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  // 全タブ横断の検索。表示していないタブの件数も数える
+  var q = document.getElementById('q');
+  var qc = document.getElementById('qc');
+  var articles = Array.prototype.slice.call(document.querySelectorAll('article'));
+  var saved = articles.map(function (a) { return a.innerHTML; });
+  var hitIdx = -1;
+
+  function clearMarks() {
+    articles.forEach(function (a, i) { a.innerHTML = saved[i]; });
+    hitIdx = -1;
+  }
+
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  // テキストノードを分割して mark を挿す。innerHTML を経由しないので
+  // 本文に < や & が含まれていても文字が消えない
+  function markNode(node, re) {
+    var text = node.nodeValue, m, last = 0, n = 0;
+    var frag = document.createDocumentFragment();
+    re.lastIndex = 0;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      if (m.index > last) { frag.appendChild(document.createTextNode(text.slice(last, m.index))); }
+      var el = document.createElement('mark');
+      el.className = 'hit';
+      el.textContent = m[0];
+      frag.appendChild(el);
+      last = m.index + m[0].length;
+      n++;
+    }
+    if (!n) { return 0; }
+    if (last < text.length) { frag.appendChild(document.createTextNode(text.slice(last))); }
+    node.parentNode.replaceChild(frag, node);
+    return n;
+  }
+
+  function run() {
+    var term = q.value.trim();
+    clearMarks();
+    if (!term) { qc.textContent = ''; spy(); return; }
+    var re = new RegExp(esc(term), 'gi');
+    var total = [];
+    articles.forEach(function (a, i) {
+      var walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT, null);
+      var nodes = [];
+      while (walker.nextNode()) {
+        var node = walker.currentNode;
+        if (node.parentNode.nodeName === 'SCRIPT' || node.parentNode.nodeName === 'STYLE') { continue; }
+        if (re.test(node.nodeValue)) { nodes.push(node); }
+        re.lastIndex = 0;
+      }
+      var n = 0;
+      nodes.forEach(function (node) { n += markNode(node, re); });
+      total.push({ label: tabs[i].dataset.short, n: n, id: tabs[i].dataset.target });
+    });
+    var sum = total.reduce(function (s, t) { return s + t.n; }, 0);
+    qc.textContent = sum === 0 ? '該当なし' : total.filter(function (t) { return t.n; }).map(function (t) { return t.label + ' ' + t.n; }).join(' / ');
+    spy();
+  }
+
+  var qTimer = null;
+  q.addEventListener('input', function () {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(run, 200);
+  });
+  q.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') { return; }
+    e.preventDefault();
+    // 表示中のタブに該当がなければ、該当のある最初のタブへ移る
+    var on = document.querySelector('.panel.on');
+    if (on && !on.querySelector('mark.hit')) {
+      var first = panels.filter(function (p) { return p.querySelector('mark.hit'); })[0];
+      if (first) { show(first.id, true); hitIdx = -1; }
+    }
+    var hits = Array.prototype.slice.call(document.querySelectorAll('.panel.on mark.hit'));
+    if (!hits.length) { return; }
+    // Enter で次の該当、Shift+Enter で前の該当へ送る
+    hitIdx = e.shiftKey ? (hitIdx - 1 + hits.length) % hits.length : (hitIdx + 1) % hits.length;
+    hits.forEach(function (m) { m.classList.remove('cur'); });
+    hits[hitIdx].classList.add('cur');
+    hits[hitIdx].scrollIntoView({ block: 'center', behavior: 'auto' });
+  });
+
+  // ハッシュからの復元。パネルIDでも、見出しIDでも開けるようにする
+  function decodeHash() {
+    var raw = (location.hash || '').replace(/^#/, '');
+    if (!raw) { return ''; }
+    try { return decodeURIComponent(raw); } catch (err) { return raw; }
+  }
+
+  function panelOf(id) {
+    var el = id ? document.getElementById(id) : null;
+    return el ? el.closest('.panel') : null;
+  }
+
+  function openFromHash(scroll) {
+    var id = decodeHash();
+    if (!id) { show(panels[0].id, false); return; }
+    if (panels.some(function (p) { return p.id === id; })) { show(id, false); return; }
+    var panel = panelOf(id);
+    if (!panel) { show(panels[0].id, false); return; }
+    if (!panel.classList.contains('on')) { show(panel.id, false); }
+    if (scroll) {
+      var el = document.getElementById(id);
+      // パネルを表示してから位置が確定するので、1フレーム待って飛ぶ
+      requestAnimationFrame(function () { el.scrollIntoView({ block: 'start', behavior: 'auto' }); });
+    }
+  }
+
+  window.addEventListener('hashchange', function () {
+    var id = decodeHash();
+    var panel = panelOf(id);
+    // 同じタブ内の見出しへの移動はブラウザに任せる（二重スクロールを避ける）
+    if (panel && panel.classList.contains('on')) { return; }
+    openFromHash(true);
+  });
+
+  openFromHash(true);
+})();
+</script>
+</body>
+</html>
